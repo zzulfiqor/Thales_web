@@ -92,8 +92,25 @@ export function Carousel({ items, create, saved, toggle, product }) {
   return (
     <aside className="spot">
       <header>
-        <h2>Pilihan produk</h2>
+        <h2>
+          Pilihan <em>produk</em>
+        </h2>
         <div className="arrows">
+          <label className="pageIndex" title="Pilih produk">
+            {String(idx + 1).padStart(2, "0")} /{" "}
+            {String(items.length).padStart(2, "0")}
+            <select
+              aria-label="Pilih rekomendasi"
+              value={idx}
+              onChange={(e) => set(Number(e.target.value))}
+            >
+              {items.map((product, i) => (
+                <option key={product.id} value={i}>
+                  {product.name}
+                </option>
+              ))}
+            </select>
+          </label>
           {[-1, 1].map((i) => (
             <button
               key={i}
@@ -127,18 +144,12 @@ export function Carousel({ items, create, saved, toggle, product }) {
             fill={saved.includes(p.id) ? "currentColor" : "none"}
           />
         </button>
-        <div className="pips">
-          {items.map((a, i) => (
-            <button
-              key={a.id}
-              className={i === idx ? "lit" : ""}
-              aria-label={a.name}
-              onClick={() => set(i)}
-            />
-          ))}
-        </div>
       </div>
-      <button className="itemname" onClick={() => product(p)}>
+      <button
+        aria-live="polite"
+        className="itemname"
+        onClick={() => product(p)}
+      >
         {p.name}
         <ArrowUpRight size={18} />
       </button>
@@ -182,36 +193,47 @@ export function Empty({ text, children }) {
     </div>
   );
 }
-export function List({ data, rows, detail, dates = false }) {
+export function List({ data, rows, detail, dates = false, timeline = false }) {
+  const marker = timeline ? rows.findIndex((i) => i.time > data.now) : -1;
+  const now = (
+    <div className="timeMarker">
+      <time>{data.now.replace(":", ".")}</time>
+      <span>Sekarang</span>
+    </div>
+  );
   return (
-    <div className="rows">
-      {rows.map((item) => {
+    <div className={timeline ? "rows timeline" : "rows"}>
+      {rows.map((item, index) => {
         const p = data.products.find((p) => p.id === item.pid);
         return (
-          <button key={item.id} className="row" onClick={() => detail(item)}>
-            <time>
-              {dates && (
-                <small>
-                  {fmt(item.day, { day: "numeric", month: "short" })}
-                </small>
-              )}
-              {item.time.replace(":", ".")}
-            </time>
-            <Pic p={p} />
-            <span className="pinfo">
-              <b>{p.name}</b>
-              <small className="snippet">
-                {item.parts.length > 1 && (
-                  <span>{item.parts.length} bagian · </span>
+          <React.Fragment key={item.id}>
+            {index === marker && now}
+            <button className="row" onClick={() => detail(item)}>
+              <time>
+                {dates && (
+                  <small>
+                    {fmt(item.day, { day: "numeric", month: "short" })}
+                  </small>
                 )}
-                {item.parts[0]}
-              </small>
-            </span>
-            <Badge item={item} paused={data.paused} />
-            <ChevronRight className="chev" size={17} />
-          </button>
+                {item.time.replace(":", ".")}
+              </time>
+              <Pic p={p} />
+              <span className="pinfo">
+                <b>{p.name}</b>
+                <small className="snippet">
+                  {item.parts.length > 1 && (
+                    <span>{item.parts.length} bagian · </span>
+                  )}
+                  {item.parts[0]}
+                </small>
+              </span>
+              <Badge item={item} paused={data.paused} />
+              <ChevronRight className="chev" size={17} />
+            </button>
+          </React.Fragment>
         );
       })}
+      {timeline && marker < 0 && now}
     </div>
   );
 }
@@ -234,13 +256,23 @@ export function Agenda({ data, detail, go, history = false }) {
     .sort((a, b) =>
       history
         ? (b.day + b.time).localeCompare(a.day + a.time)
-        : a.state - b.state ||
-          (a.state === 2 ? -1 : 1) * a.time.localeCompare(b.time),
+        : a.time.localeCompare(b.time),
     );
   return (
     <section className="agenda">
       <header>
-        <h2>{history ? "Riwayat publikasi" : "Agenda hari ini"}</h2>
+        <h2>
+          {history ? (
+            <span className="historySummary">
+              {entries.length} thread
+              {date || q.trim() ? " ditemukan" : " dalam riwayat"}
+            </span>
+          ) : (
+            <>
+              Agenda <em>hari ini</em>
+            </>
+          )}
+        </h2>
         <div className="tools">
           {history && (
             <input
@@ -273,7 +305,11 @@ export function Agenda({ data, detail, go, history = false }) {
         ))}
       </div>
       {rows.length ? (
-        <List {...{ data, rows, detail }} dates={history} />
+        <List
+          {...{ data, rows, detail }}
+          dates={history}
+          timeline={!history && tab < 0 && !q.trim()}
+        />
       ) : (
         <Empty text="Belum ada thread yang cocok.">
           <button

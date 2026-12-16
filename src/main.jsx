@@ -7,9 +7,7 @@ import {
   CalendarDays,
   History,
   Files,
-  Bell,
   ChevronDown,
-  ArrowRight,
   Plus,
   Sun,
   RotateCcw,
@@ -22,6 +20,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/latin.css";
 import "@fontsource/instrument-serif/latin-italic.css";
 import "./style.css";
+import Notifications from "./Notifications";
 import logo from "../docs/assets/thales-logo-dark.png";
 import {
   seed,
@@ -181,7 +180,9 @@ function App() {
     notify(message);
   };
   const catalog = { data, toggle, product, add };
-  const pending = data.posts.filter((i) => i.state === 0);
+  const pending = data.posts
+    .filter((i) => i.state === 0)
+    .sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time));
   const today = data.posts.filter((i) => i.day === data.day),
     upcoming = today.filter((i) => i.state === 1 && !data.paused);
   const greet =
@@ -257,7 +258,12 @@ function App() {
         " WIB",
     );
   }
-  const openInfo = () => open({ type: "info", title: "Ruang simulasi" });
+  const name = data.name || "Arka";
+  const next = upcoming.slice().sort((a, b) => a.time.localeCompare(b.time))[0];
+  const openInfo = () => {
+    menu(false);
+    open({ type: "info", title: "Ruang simulasi" });
+  };
   const cta = (
     <button
       className="btn primary"
@@ -312,20 +318,22 @@ function App() {
               <span />
               {data.paused ? "Dijeda" : "Simulasi"}
             </button>
-            <button
-              className="bell square"
-              onClick={() => open({ type: "bell", title: "Notifikasi" })}
-              aria-label="Notifikasi"
-            >
-              <Bell />
-              {pending.length > 0 && <i />}
-            </button>
+            <Notifications
+              {...{ data, modal, detail }}
+              closeMenu={() => menu(false)}
+              markRead={(read) =>
+                set((prev) => ({ ...prev, read: [...new Set(read)] }))
+              }
+              history={() => go("riwayat")}
+            />
             <button
               className="profile"
               aria-label="Profil dan pengaturan simulasi"
               onClick={openInfo}
             >
-              <span>AR</span>
+              <span>
+                {Array.from(name).slice(0, 2).join("").toLocaleUpperCase("id")}
+              </span>
               <ChevronDown size={14} />
             </button>
           </div>
@@ -364,19 +372,28 @@ function App() {
                 {data.now.replace(":", ".")} WIB
               </div>
               <h1>
-                Selamat {greet}, <em>Arka.</em>
+                Selamat {greet}, <em>{name}.</em>
               </h1>
               <p>
                 {pending.length ? (
-                  <button onClick={() => detail(pending[0])}>
-                    {pending.length} unggahan perlu diperiksa
+                  <>
+                    <button onClick={() => detail(pending[0])}>
+                      {pending.length} thread perlu kamu cek
+                    </button>
+                    .{" "}
+                  </>
+                ) : (
+                  "Semua sudah dicek. "
+                )}
+                {data.paused ? (
+                  "Jadwal sedang dijeda."
+                ) : next ? (
+                  <button className="nextPost" onClick={() => detail(next)}>
+                    Berikutnya pukul {next.time.replace(":", ".")}.
                   </button>
                 ) : (
-                  "Semua unggahan sudah diperiksa"
+                  "Belum ada jadwal lagi hari ini."
                 )}
-                {upcoming.length
-                  ? " dan " + upcoming.length + " terjadwal hari ini."
-                  : "."}
               </p>
               <div className="tools">
                 {cta}
@@ -531,31 +548,6 @@ function App() {
               </div>
             </div>
           )}
-          {modal.type === "bell" && (
-            <div className="stack">
-              {pending.length ? (
-                pending.map((i) => (
-                  <button
-                    key={i.id}
-                    className="summary"
-                    onClick={() => detail(i)}
-                  >
-                    <Pic p={data.products.find((p) => p.id === i.pid)} />
-                    <span>
-                      Periksa status Threads
-                      <small>
-                        {data.products.find((p) => p.id === i.pid).name} ·{" "}
-                        {i.time} WIB
-                      </small>
-                    </span>
-                    <ArrowRight />
-                  </button>
-                ))
-              ) : (
-                <p>Semua unggahan sudah diperiksa.</p>
-              )}
-            </div>
-          )}
           {modal.type === "info" && (
             <div className="stack">
               <div className="btwn">
@@ -565,6 +557,34 @@ function App() {
                   {data.paused ? "Aktifkan" : "Jeda jadwal"}
                 </button>
               </div>
+              <form
+                className="nickname"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const value = new FormData(e.currentTarget)
+                    .get("nickname")
+                    .trim();
+                  if (value) {
+                    set({ ...data, name: value });
+                    close();
+                    notify("Nama sapaan diperbarui");
+                  }
+                }}
+              >
+                <label>
+                  Nama sapaan
+                  <input
+                    name="nickname"
+                    required
+                    pattern=".*\S.*"
+                    maxLength={18}
+                    defaultValue={name}
+                  />
+                </label>
+                <button className="btn" type="submit">
+                  Simpan
+                </button>
+              </form>
               <small>
                 Pintasan keyboard · N untuk menulis, / untuk pencarian.
               </small>

@@ -16,6 +16,16 @@ Prototipe ini melayani satu kreator dan satu akun Threads. Evaluasi dilakukan de
 | Bentrok waktu baru terlihat di akhir. | Tiga pilihan waktu tersedia di editor. Pengguna bisa mengatur waktu sendiri dan melihat alasan penolakan sebelum menyetujui. |
 | Cuplikan panjang melebarkan halaman ponsel. | Baris memendek dengan elipsis. Buka detail untuk teks lengkap. Aksi tinjau dan simpan tetap terjangkau saat menggulir editor. |
 
+## Agenda dan notifikasi
+
+Beranda memakai ilustrasi Miletus di atas agenda berwarna kertas. Jam pada agenda diurutkan dari pagi ke malam. Penanda **Sekarang** mengikuti waktu simulasi dan disembunyikan saat pengguna mencari atau memfilter isi agenda. Tombol pada sapaan membuka langsung thread yang perlu dicek atau jadwal berikutnya. Nama sapaan dapat diganti lewat profil.
+
+Panel notifikasi menempel di bawah lonceng pada navbar yang tetap terlihat saat halaman digulir. Pengguna bisa membaca pemberitahuan sambil melihat agenda. Panel mengutamakan thread yang memerlukan pengecekan, lalu menampilkan hasil terkirim dari yang terbaru. Daftar bisa digulir terpisah.
+
+- Titik pada lonceng menandai notifikasi yang belum dibaca. Membuka satu pemberitahuan menandainya sebagai dibaca dan membuka detail thread.
+- **Tandai semua dibaca** hanya mengubah penanda baca di browser. Konfirmasi publikasi tetap memerlukan ID unggahan. Perubahan status menjadi terkirim menghasilkan notifikasi baru.
+- Klik di luar panel, klik lonceng lagi, atau tekan Esc untuk menutup. Esc mengembalikan fokus ke tombol lonceng.
+
 ## Alur uji
 
 1. **Siapkan beberapa draf.** Buka Produk, klik Pilih banyak dan pilih dua produk. Buat draf. Ulangi pilihan yang sama. Pastikan tulisan lama tetap ada dan kalender belum berubah.
@@ -23,6 +33,8 @@ Prototipe ini melayani satu kreator dan satu akun Threads. Evaluasi dilakukan de
 3. **Hindari jadwal bentrok.** Dengan data contoh baru, pilih headphone dan atur jam 17.30 WIB hari ini. Lampu sudah mengisi jam itu. Pilih 20.30 WIB lalu tinjau dan setujui. Pastikan hanya draf tersebut yang berpindah ke kalender.
 4. **Pulihkan hasil ambigu.** Buka rak kayu berstatus Perlu dicek. Gunakan ID contoh, konfirmasi, lalu periksa riwayat tanpa mengirim ulang.
 5. **Gunakan kembali tulisan.** Buka item terkirim di Riwayat dan salin ke draf baru. Perubahan pada salinan tidak mengubah catatan lama.
+6. **Periksa notifikasi.** Dengan data contoh, tandai semua dibaca. Segarkan halaman dan pastikan tanda pada lonceng hilang, sementara rak kayu tetap perlu dicek. Konfirmasi unggahan dan pastikan notifikasi baru muncul.
+7. **Uji posisi panel.** Buka lonceng sebelum dan sesudah menggulir. Pastikan panel sejajar dengan tepi bawah navbar, penunjuk mengarah ke lonceng dan tidak ada bagian yang keluar dari layar.
 
 ## Batas dan pengujian lanjutan
 

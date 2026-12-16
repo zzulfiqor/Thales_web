@@ -23,6 +23,8 @@ Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk satu aku
 
 ### Yang sudah bisa dicoba
 
+- Buka lonceng di navbar untuk memeriksa notifikasi. Klik judul untuk membuka detail, atau tandai semuanya sebagai dibaca. Thread yang perlu dicek tetap menunggu konfirmasi.
+- Ubah **Nama sapaan** lewat ikon profil. Di **Hari ini**, garis **Sekarang** memisahkan aktivitas yang sudah lewat dari jadwal berikutnya.
 - Cari isi thread dari agenda atau daftar draf. Tekan `/` untuk mencari atau `N` untuk mulai menulis.
 - Buat draf sekaligus dari pilihan produk. Produk yang sudah memiliki draf dilewati. Setiap draf baru dalam satu pilihan mendapat usulan waktu berbeda selama tersedia.
 - Gunakan templat Singkat, Pertanyaan, atau Seri. Tambahkan balasan, ubah urutannya, urungkan pergantian templat, atau salin teks final per bagian.
@@ -43,7 +45,7 @@ Jalankan `npm run build` untuk membuat folder `dist/` dan `npm run preview` untu
 
 ## Pratinjau dasbor
 
-![Alur Thales dari agenda, menulis seri dan meninjau teks sampai penjadwalan di kalender](docs/assets/thales-dashboard.gif)
+![Agenda Thales, notifikasi dari navbar, penyusunan seri, pratinjau dan kalender](docs/assets/thales-dashboard.gif)
 
 ## Daftar fitur
 
