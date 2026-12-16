@@ -20,6 +20,36 @@ Thales membantu kreator afiliasi Indonesia memilih produk Shopee, menyusun rekom
 
 *Mockup dengan data simulasi.* Telegram sudah mengonfirmasi pengiriman. Setelah menemukan unggahan di Threads, kreator memasukkan ID unggahan agar Thales bisa mencatatnya sebagai terkirim tanpa menerbitkannya lagi.
 
+## Daftar fitur
+
+Semua fitur masih dalam tahap perencanaan. Kotak akan dicentang setelah fitur lulus [uji penerimaan](docs/DELIVERY.md#matriks-uji-penerimaan). Lihat [PRD](docs/PRD.md#lingkup) untuk batas setiap tahap.
+
+### P0 · Pilot untuk satu kreator
+
+- [ ] **Dasbor hari ini** — Lihat unggahan yang perlu diperiksa, akan terbit, dan sudah terkirim. Pilih jumlahnya untuk membuka daftar terkait.
+- [ ] **Koneksi dan simulasi** — Periksa akun serta izin tiap kanal. Uji alur dengan data contoh tanpa menerbitkan konten.
+- [ ] **Katalog produk** — Tambahkan produk secara manual atau impor CSV. Tinjau perubahan, duplikat, dan baris bermasalah sebelum menyimpan.
+- [ ] **Pencarian dan pemeringkatan** — Filter produk berdasarkan kategori dan harga. Lihat kontribusi rating, jumlah terjual, dan tarif komisi terhadap skor.
+- [ ] **Studio konten** — Buat dan sunting draf terpisah untuk Threads dan Telegram. Gunakan templat atau bantuan AI opsional.
+- [ ] **Pratinjau dan persetujuan** — Periksa harga, tautan, dan keterangan afiliasi sebelum menyetujui setiap versi untuk akun tujuan.
+- [ ] **Kalender publikasi** — Jadwalkan, ubah waktu, atau batalkan unggahan dalam WIB. Jeda satu kanal atau seluruh pengiriman.
+- [ ] **Pemeriksaan sebelum kirim** — Periksa masa berlaku harga, batas harian, dan pengulangan produk. Tahan unggahan jika harga perlu diverifikasi ulang.
+- [ ] **Publikasi terjadwal** — Terbitkan teks yang sudah disetujui ke Threads dan kanal Telegram. Aktifkan setiap kanal setelah izin dan uji integrasinya terpenuhi.
+- [ ] **Riwayat dan pemulihan** — Filter hasil per tanggal, kanal, dan status. Periksa bukti publikasi jika hasilnya belum pasti agar unggahan tidak terkirim dua kali.
+
+### P1 · Integrasi dan format lanjutan
+
+- [ ] **Shopee Affiliate API** — Cari penawaran, buat tautan afiliasi resmi, dan sinkronkan harga sesuai akses akun. Input manual tetap tersedia.
+- [ ] **Laporan komisi** — Cocokkan pesanan dengan laporan Shopee. Pisahkan estimasi, komisi tervalidasi, dan transaksi ditolak. Tandai transaksi yang belum bisa dikaitkan dengan unggahan.
+- [ ] **Seri Threads** — Terbitkan balasan secara berurutan dan lanjutkan dari bagian yang gagal setelah statusnya dipastikan.
+- [ ] **Gambar produk** — Lampirkan satu gambar berizin per unggahan dan periksa hasilnya di pratinjau.
+
+### P2 · Eksperimen
+
+- [ ] **Autopilot** — Uji aturan publikasi otomatis yang diaktifkan pemilik dengan batas harian.
+- [ ] **Variasi konten** — Bandingkan performa beberapa versi tulisan untuk produk yang sama.
+- [ ] **Rekomendasi waktu terbit** — Gunakan riwayat performa kanal untuk menyarankan jam publikasi.
+
 ## Mulai di sini
 
 | Kalau ingin… | Buka |
