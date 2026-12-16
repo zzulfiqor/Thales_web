@@ -2,7 +2,7 @@
 
 [Beranda](../README.md) · [PRD](PRD.md) · [Arsitektur](ARCHITECTURE.md) · [Uji penerimaan](DELIVERY.md)
 
-Kontrak internal rancangan v0.1 untuk klien Flutter Web. Semua rute relatif terhadap `/api/v1` dan memerlukan identitas pemilik. Nama properti di bawah hanya berlaku untuk Thales. Adapter memetakan format masing-masing penyedia setelah akses diuji.
+Kontrak internal rancangan v0.1 untuk klien React yang ditulis dalam JavaScript. Semua rute relatif terhadap `/api/v1` dan memerlukan identitas pemilik. Nama properti di bawah hanya berlaku untuk Thales. Adapter memetakan format masing-masing penyedia setelah akses diuji.
 
 ## Konvensi
 

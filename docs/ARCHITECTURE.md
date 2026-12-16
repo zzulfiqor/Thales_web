@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    UI["Flutter Web"] --> Access["Cloudflare Access"]
+    UI["React dan JavaScript"] --> Access["Cloudflare Access"]
     Access --> API["Worker HTTP dan Hono"]
     API --> DB[("D1")]
     API --> AI["Workers AI atau templat"]
@@ -27,7 +27,7 @@ flowchart TD
 
 | Bagian | Keputusan |
 | --- | --- |
-| Web | Flutter Web di Pages atau aset statis Worker. Gunakan origin yang sama untuk UI dan API. Klien mengirim ID dan revisi, tanpa token penyedia. |
+| Web | Dasbor berupa aplikasi satu halaman berbasis React dan JavaScript (JSX). Vite menangani pengembangan lokal dan build produksi. Sajikan aset statis melalui Pages atau Worker. Arahkan `/api/v1` ke Worker pada origin yang sama. Token penyedia tetap di server. |
 | HTTP | TypeScript dan Hono memvalidasi identitas, masukan, kepemilikan, batas frekuensi, dan transisi. Hanya layanan ini yang dapat membuat persetujuan atas permintaan pemilik. |
 | D1 | Simpan revisi, jadwal, percobaan, dan bukti. Gunakan kueri berparameter dan indeks untuk pekerjaan jatuh tempo. Hindari pemindaian seluruh tabel pada setiap menit. |
 | Penjadwal | Cron memanggil logika domain yang sama dengan HTTP. Proses maksimal 10 tujuan per putaran sebagai asumsi awal. Jam server UTC, tampilan dan kuota harian WIB. |

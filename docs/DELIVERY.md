@@ -8,7 +8,7 @@ Status awal seluruh pekerjaan adalah **direncanakan**. ID di bawah adalah penand
 
 | ID | Kebutuhan | Pekerjaan dan bukti selesai | Bergantung pada |
 | --- | --- | --- | --- |
-| TH-01 | R01 | Siapkan Flutter Web, Hono, migrasi D1 awal, konfigurasi contoh tanpa rahasia, serta pengujian otomatis. Build bersih dapat dijalankan lokal. | — |
+| TH-01 | R01 | Siapkan React dengan JavaScript (JSX) dan Vite, API Hono, migrasi awal D1, contoh konfigurasi tanpa rahasia, serta pengujian otomatis. Dari instalasi bersih, `npm run dev` membuka dasbor dan `npm run build` menghasilkan aset statis. | — |
 | TH-02 | R01, R08 | Bedakan identitas pemilik dan pengunjung. Buat kanal simulasi, jeda global, log tersaring, dan jam uji yang dapat diatur. | TH-01 |
 | TH-03 | R02, R03 | Implementasikan input, pratinjau dan konfirmasi CSV, filter, verifikasi ulang dan pengujian skor. | TH-01, TH-02 |
 | TH-04 | R04, R05 | Bangun Studio dengan templat, versi, fakta produk terkunci, pengungkapan otomatis, dan persetujuan per akun. | TH-03 |
