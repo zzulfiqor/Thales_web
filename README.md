@@ -8,6 +8,12 @@ Thales membantu kreator afiliasi Indonesia memilih produk Shopee, menyusun rekom
 
 > Repositori ini memuat rancangan produk. Aplikasi, integrasi, dan layanan produksi belum tersedia.
 
+## Pratinjau dasbor
+
+![Simulasi dasbor Thales saat kreator memeriksa unggahan Threads dan mengonfirmasi bahwa unggahan sudah terbit](docs/assets/thales-dashboard.gif)
+
+*Mockup dengan data simulasi.* Telegram sudah mengonfirmasi pengiriman. Setelah menemukan unggahan di Threads, kreator memasukkan ID unggahan agar Thales bisa mencatatnya sebagai terkirim tanpa menerbitkannya lagi.
+
 ## Mulai di sini
 
 | Kalau ingin… | Buka |
