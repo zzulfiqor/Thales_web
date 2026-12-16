@@ -10,9 +10,26 @@
 
 Thales membantu kreator afiliasi Indonesia memilih produk Shopee, menyusun rekomendasi untuk Threads dan Telegram, lalu memeriksa hasilnya. Kreator memegang kendali atas isi, tujuan, dan waktu publikasi.
 
-> **Tahap perencanaan · v0.1 · 16 Desember 2026**
+**[Coba prototipe Thales di Vercel ↗](https://thales-web.vercel.app)**
 
-> Repositori ini memuat rancangan produk. Aplikasi, integrasi, dan layanan produksi belum tersedia.
+### Coba dalam satu menit
+
+1. Buka **Hari ini**, pilih rak kayu yang berstatus **Perlu dicek**, lalu gunakan ID contoh untuk mengonfirmasi publikasi Threads.
+2. Di **Pilihan produk**, pilih headphone dan klik **Buat konten**. Sunting draf Threads dan Telegram, tinjau, setujui per kanal, lalu jadwalkan.
+3. Buka **Kalender** dan pilih **Jalankan jadwal berikutnya** untuk memajukan jam simulasi. Periksa hasilnya di **Riwayat**.
+
+Prototipe memakai data contoh dan jam simulasi mulai 17 Desember 2026 pukul 16.20 WIB. Perubahan disimpan di browser ini. Untuk memulai ulang, pilih **Simulasi → Kembalikan data contoh**. Akun, publikasi, komisi, dan data produk disimulasikan. Penyusunan teks menggunakan templat lokal.
+
+### Menjalankan secara lokal
+
+Gunakan Node.js 22.12+ dan npm dari direktori utama setelah mengkloning repo.
+
+```sh
+npm ci
+npm run dev
+```
+
+Jalankan `npm run build` untuk membuat folder `dist/` dan `npm run preview` untuk menguji hasilnya. Prototipe React dan Vite tidak memerlukan kunci API.
 
 ## Pratinjau dasbor
 
@@ -22,7 +39,7 @@ Thales membantu kreator afiliasi Indonesia memilih produk Shopee, menyusun rekom
 
 ## Daftar fitur
 
-Semua fitur masih dalam tahap perencanaan. Kotak akan dicentang setelah fitur lulus [uji penerimaan](docs/DELIVERY.md#matriks-uji-penerimaan). Lihat [PRD](docs/PRD.md#lingkup) untuk batas setiap tahap.
+Daftar ini melacak kesiapan rilis produksi. Beberapa alur sudah bisa dicoba dalam simulasi. Kotak akan dicentang setelah fitur lulus [uji penerimaan](docs/DELIVERY.md#matriks-uji-penerimaan). Lihat [PRD](docs/PRD.md#lingkup) untuk batas setiap tahap.
 
 ### P0 · Pilot untuk satu kreator
 
@@ -70,6 +87,6 @@ Seorang kreator mengimpor daftar perlengkapan kos. Ia memilih rak tiga susun, me
 2. **Pilot satu kreator.** Aktifkan kanal yang sudah mendapat izin. Uji persetujuan, penjadwalan, pemulihan, dan penghentian pengiriman.
 3. **Integrasi Shopee.** Aktifkan pencarian, pembuatan tautan, serta laporan sesuai akses akun. Impor manual tetap tersedia.
 
-Frontend menggunakan React dengan JavaScript (JSX) dan Vite. Backend menggunakan TypeScript dan Hono di Cloudflare Workers, dengan D1 untuk penyimpanan, Cron Triggers untuk penjadwalan, dan Workers AI sebagai opsi. Biaya bergantung pada kuota serta volume aktual. Semua keputusan yang masih terbuka dicatat di [rencana pengiriman](docs/DELIVERY.md).
+Frontend menggunakan React dengan JavaScript (JSX) dan Vite. Rencana backend menggunakan TypeScript dan Hono di Cloudflare Workers, dengan D1 untuk penyimpanan, Cron Triggers untuk penjadwalan, dan Workers AI sebagai opsi. Biaya bergantung pada kuota serta volume aktual. Semua keputusan yang masih terbuka dicatat di [rencana pengiriman](docs/DELIVERY.md).
 
 **Kontribusi pertama** dapat dimulai dari TH-01 dan TH-02. Cantumkan ID kebutuhan, hasil uji, serta perubahan kontrak pada setiap PR. Gunakan data sintetis dalam contoh, tangkapan layar, dan laporan masalah.
