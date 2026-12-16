@@ -6,19 +6,28 @@
   </picture>
 </h1>
 
-**Dari pilihan produk sampai laporan komisi, dalam satu dasbor.**
+**Pilih produk Shopee, tulis thread, lalu tentukan waktu terbitnya.**
 
-Thales membantu kreator afiliasi Indonesia memilih produk Shopee, menyusun rekomendasi untuk Threads dan Telegram, lalu memeriksa hasilnya. Kreator memegang kendali atas isi, tujuan, dan waktu publikasi.
+Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk satu akun Threads. Kamu bisa menyiapkan beberapa produk sekaligus dan tetap meninjau setiap tulisan sebelum menjadwalkannya.
 
-**[Coba prototipe Thales di Vercel ↗](https://thales-web.vercel.app)**
+**[Coba Thales di Vercel ↗](https://thales-web.vercel.app)**
 
 ### Coba dalam satu menit
 
-1. Buka **Hari ini**, pilih rak kayu yang berstatus **Perlu dicek**, lalu gunakan ID contoh untuk mengonfirmasi publikasi Threads.
-2. Di **Pilihan produk**, pilih headphone dan klik **Buat konten**. Sunting draf Threads dan Telegram, tinjau, setujui per kanal, lalu jadwalkan.
-3. Buka **Kalender** dan pilih **Jalankan jadwal berikutnya** untuk memajukan jam simulasi. Periksa hasilnya di **Riwayat**.
+1. Di **Produk → Pilih banyak**, pilih dua produk lalu klik **Buat draf**. Buka salah satu dari halaman **Draf**.
+2. Pilih **Seri**, sunting pembuka dan atur urutan balasan. Tutup lalu buka kembali draf untuk mencoba simpan otomatis.
+3. Pilih waktu kosong, klik **Tinjau thread**, cek bagian terakhir, lalu pilih **Setujui & jadwalkan**.
+4. Di **Kalender**, klik **Jalankan jadwal berikutnya**. Jam simulasi maju ke unggahan terdekat. Buka **Riwayat** untuk memeriksa hasilnya.
 
-Prototipe memakai data contoh dan jam simulasi mulai 17 Desember 2026 pukul 16.20 WIB. Perubahan disimpan di browser ini. Untuk memulai ulang, pilih **Simulasi → Kembalikan data contoh**. Akun, publikasi, komisi, dan data produk disimulasikan. Penyusunan teks menggunakan templat lokal.
+**Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Aplikasi memakai templat lokal dan belum terhubung ke Threads atau Shopee. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
+
+### Yang sudah bisa dicoba
+
+- Cari isi thread dari agenda atau daftar draf. Tekan `/` untuk mencari atau `N` untuk mulai menulis.
+- Buat draf sekaligus dari pilihan produk. Produk yang sudah memiliki draf dilewati. Setiap draf baru dalam satu pilihan mendapat usulan waktu berbeda selama tersedia.
+- Gunakan templat Singkat, Pertanyaan, atau Seri. Tambahkan balasan, ubah urutannya, urungkan pergantian templat, atau salin teks final per bagian.
+- Lanjutkan draf terakhir dari **Hari ini**, duplikat draf, atau gunakan kembali tulisan lewat **Salin ke draf baru** di detail riwayat.
+- Pilih salah satu dari tiga usulan waktu WIB atau atur sendiri. Slot baru terpakai setelah persetujuan. Jam yang sama, lebih dari lima thread per hari, dan pengulangan produk dalam 24 jam ditolak sesuai aturan demo.
 
 ### Menjalankan secara lokal
 
@@ -26,6 +35,7 @@ Gunakan Node.js 22.12+ dan npm dari direktori utama setelah mengkloning repo.
 
 ```sh
 npm ci
+node --test
 npm run dev
 ```
 
@@ -33,9 +43,7 @@ Jalankan `npm run build` untuk membuat folder `dist/` dan `npm run preview` untu
 
 ## Pratinjau dasbor
 
-![Simulasi dasbor Thales saat kreator memeriksa unggahan Threads dan mengonfirmasi bahwa unggahan sudah terbit](docs/assets/thales-dashboard.gif)
-
-*Mockup dengan data simulasi.* Telegram sudah mengonfirmasi pengiriman. Setelah menemukan unggahan di Threads, kreator memasukkan ID unggahan agar Thales bisa mencatatnya sebagai terkirim tanpa menerbitkannya lagi.
+![Alur Thales dari agenda, menulis seri dan meninjau teks sampai penjadwalan di kalender](docs/assets/thales-dashboard.gif)
 
 ## Daftar fitur
 
@@ -44,15 +52,15 @@ Daftar ini melacak kesiapan rilis produksi. Beberapa alur sudah bisa dicoba dala
 ### P0 · Pilot untuk satu kreator
 
 - [ ] **Dasbor hari ini** — Lihat unggahan yang perlu diperiksa, akan terbit, dan sudah terkirim. Pilih jumlahnya untuk membuka daftar terkait.
-- [ ] **Koneksi dan simulasi** — Periksa akun serta izin tiap kanal. Uji alur dengan data contoh tanpa menerbitkan konten.
+- [ ] **Koneksi dan simulasi** — Periksa akun serta izin Threads. Uji alur dengan data contoh tanpa menerbitkan konten.
 - [ ] **Katalog produk** — Tambahkan produk secara manual atau impor CSV. Tinjau perubahan, duplikat, dan baris bermasalah sebelum menyimpan.
 - [ ] **Pencarian dan pemeringkatan** — Filter produk berdasarkan kategori dan harga. Lihat kontribusi rating, jumlah terjual, dan tarif komisi terhadap skor.
-- [ ] **Studio konten** — Buat dan sunting draf terpisah untuk Threads dan Telegram. Gunakan templat atau bantuan AI opsional.
+- [ ] **Draf Threads** — Simpan otomatis, buat draf massal, dan kelola revisi di server. Gunakan templat atau bantuan AI opsional.
 - [ ] **Pratinjau dan persetujuan** — Periksa harga, tautan, dan keterangan afiliasi sebelum menyetujui setiap versi untuk akun tujuan.
-- [ ] **Kalender publikasi** — Jadwalkan, ubah waktu, atau batalkan unggahan dalam WIB. Jeda satu kanal atau seluruh pengiriman.
+- [ ] **Kalender publikasi** — Jadwalkan, ubah waktu, atau batalkan unggahan dalam WIB. Jeda antrean Threads.
 - [ ] **Pemeriksaan sebelum kirim** — Periksa masa berlaku harga, batas harian, dan pengulangan produk. Tahan unggahan jika harga perlu diverifikasi ulang.
-- [ ] **Publikasi terjadwal** — Terbitkan teks yang sudah disetujui ke Threads dan kanal Telegram. Aktifkan setiap kanal setelah izin dan uji integrasinya terpenuhi.
-- [ ] **Riwayat dan pemulihan** — Filter hasil per tanggal, kanal, dan status. Periksa bukti publikasi jika hasilnya belum pasti agar unggahan tidak terkirim dua kali.
+- [ ] **Publikasi terjadwal** — Terbitkan teks yang sudah disetujui ke Threads setelah izin dan uji integrasi terpenuhi.
+- [ ] **Riwayat dan pemulihan** — Filter hasil per tanggal dan status. Periksa bukti publikasi jika hasilnya belum pasti agar unggahan tidak terkirim dua kali.
 
 ### P1 · Integrasi dan format lanjutan
 
@@ -65,7 +73,7 @@ Daftar ini melacak kesiapan rilis produksi. Beberapa alur sudah bisa dicoba dala
 
 - [ ] **Autopilot** — Uji aturan publikasi otomatis yang diaktifkan pemilik dengan batas harian.
 - [ ] **Variasi konten** — Bandingkan performa beberapa versi tulisan untuk produk yang sama.
-- [ ] **Rekomendasi waktu terbit** — Gunakan riwayat performa kanal untuk menyarankan jam publikasi.
+- [ ] **Rekomendasi waktu terbit** — Gunakan riwayat performa Threads untuk menyarankan jam publikasi.
 
 ## Mulai di sini
 
@@ -79,12 +87,12 @@ Daftar ini melacak kesiapan rilis produksi. Beberapa alur sudah bisa dicoba dala
 
 ## Contoh penggunaan
 
-Seorang kreator mengimpor daftar perlengkapan kos. Ia memilih rak tiga susun, meninjau harga dan tautan, lalu menyetujui dua versi rekomendasi untuk pukul 19.30 WIB. Jika Telegram berhasil dan Threads tertunda, dasbor menampilkan hasil masing-masing. Kreator cukup menindaklanjuti Threads.
+Di **Hari ini**, buka **Rak Kayu 3 Susun** yang berstatus **Perlu dicek**. Pilih **Gunakan ID contoh** lalu **Konfirmasi terbit**. Statusnya berubah menjadi **Terkirim** tanpa membuat unggahan kedua.
 
 ## Rencana implementasi
 
 1. **Uji lokal.** Selesaikan satu alur dari input manual sampai bukti pengiriman simulasi. Gunakan data sintetis tanpa kredensial.
-2. **Pilot satu kreator.** Aktifkan kanal yang sudah mendapat izin. Uji persetujuan, penjadwalan, pemulihan, dan penghentian pengiriman.
+2. **Pilot satu kreator.** Hubungkan akun Threads yang sudah mendapat izin. Uji persetujuan, penjadwalan, pemulihan, dan penghentian pengiriman.
 3. **Integrasi Shopee.** Aktifkan pencarian, pembuatan tautan, serta laporan sesuai akses akun. Impor manual tetap tersedia.
 
 Frontend menggunakan React dengan JavaScript (JSX) dan Vite. Rencana backend menggunakan TypeScript dan Hono di Cloudflare Workers, dengan D1 untuk penyimpanan, Cron Triggers untuk penjadwalan, dan Workers AI sebagai opsi. Biaya bergantung pada kuota serta volume aktual. Semua keputusan yang masih terbuka dicatat di [rencana pengiriman](docs/DELIVERY.md).

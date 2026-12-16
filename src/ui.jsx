@@ -3,55 +3,36 @@ import {
   X,
   ChevronRight,
   ChevronLeft,
-  ChevronDown,
   Clock3,
   AlertCircle,
   Bookmark,
   ArrowUpRight,
   Star,
   Package,
-  SlidersHorizontal,
+  Search,
   CalendarDays,
   CheckCircle2,
   ArrowRight,
   PenLine,
   PauseCircle,
 } from "lucide-react";
-import {
-  fmt,
-  offset,
-  money,
-  channels,
-  score,
-  commission,
-  status,
-} from "./data";
+import { fmt, offset, money, score, commission, status } from "./data";
 
-export function Channel({ ch }) {
+export function Channel() {
   return (
-    <span className={"channel ch" + ch}>
-      {ch ? (
-        <svg viewBox="0 0 24 24" width="19" aria-hidden="true">
-          <circle fill="#40a9e4" cx="12" cy="12" r="12" />
-          <path
-            fill="white"
-            d="M5 11.5 18 6.3q1-.3.8 1L16.6 18q-.3.9-1.3.4l-5-3.8q-.6-.4 0-1l5.4-5-7.2 4.5-3.4-1Q4.4 12 5 11.5Z"
-          />
-        </svg>
-      ) : (
-        <svg
-          viewBox="0 0 24 24"
-          width="19"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M21 9C19.6 3 16.4 2 12 2 5 2 3.5 7.2 3.5 12s1.9 10 8.5 10c11.4 0 11.8-11.2 1.2-11.2-6.4 0-6.4 6.5-1.3 6.5 5.6 0 6-10.6-.1-10.6-1.7 0-2.9.6-3.7 1.9" />
-        </svg>
-      )}
-      {channels[ch]}
+    <span className="channel ch0">
+      <svg
+        viewBox="0 0 24 24"
+        width="19"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M21 9C19.6 3 16.4 2 12 2 5 2 3.5 7.2 3.5 12s1.9 10 8.5 10c11.4 0 11.8-11.2 1.2-11.2-6.4 0-6.4 6.5-1.3 6.5 5.6 0 6-10.6-.1-10.6-1.7 0-2.9.6-3.7 1.9" />
+      </svg>
+      @ruangkos
     </span>
   );
 }
@@ -174,14 +155,14 @@ export function Carousel({ items, create, saved, toggle, product }) {
         </span>
         <button className="btn small" onClick={() => create(p)}>
           <PenLine />
-          Buat konten
+          Tulis thread
         </button>
       </div>
     </aside>
   );
 }
 export function Badge({ item, paused }) {
-  const hold = item.state === 1 && paused[item.ch],
+  const hold = item.state === 1 && paused,
     Icon = hold
       ? PauseCircle
       : [AlertCircle, Clock3, CheckCircle2, X][item.state];
@@ -219,7 +200,12 @@ export function List({ data, rows, detail, dates = false }) {
             <Pic p={p} />
             <span className="pinfo">
               <b>{p.name}</b>
-              <Channel ch={item.ch} />
+              <small className="snippet">
+                {item.parts.length > 1 && (
+                  <span>{item.parts.length} bagian · </span>
+                )}
+                {item.parts[0]}
+              </small>
             </span>
             <Badge item={item} paused={data.paused} />
             <ChevronRight className="chev" size={17} />
@@ -231,14 +217,17 @@ export function List({ data, rows, detail, dates = false }) {
 }
 export function Agenda({ data, detail, go, history = false }) {
   const [tab, set] = useState(-1),
-    [ch, channel] = useState(-1),
+    [q, search] = useState(""),
     [date, setDate] = useState("");
   const entries = data.posts.filter(
     (i) =>
       (history
         ? i.state !== 1 && (!date || i.day === date)
         : i.day === data.day && i.state !== 3) &&
-      (ch < 0 || ch === i.ch),
+      [data.products.find((p) => p.id === i.pid).name, ...i.parts]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.toLowerCase().trim()),
   );
   const rows = entries
     .filter((i) => tab < 0 || tab === i.state)
@@ -261,25 +250,15 @@ export function Agenda({ data, detail, go, history = false }) {
               onChange={(e) => setDate(e.target.value)}
             />
           )}
-          <label className="select">
-            <SlidersHorizontal size={15} />
-            {channels[ch] || "Semua kanal"}
-            <ChevronDown size={14} />
-            <select
-              aria-label="Filter kanal"
-              value={ch}
-              onChange={(e) => {
-                channel(+e.target.value);
-                set(-1);
-              }}
-            >
-              <option value="-1">Semua kanal</option>
-              {channels.map((n, i) => (
-                <option key={i} value={i}>
-                  {n}
-                </option>
-              ))}
-            </select>
+          <label className="search agendaSearch">
+            <Search size={16} />
+            <input
+              type="search"
+              aria-label="Cari thread"
+              placeholder="Cari thread"
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
           </label>
         </div>
       </header>
@@ -296,12 +275,12 @@ export function Agenda({ data, detail, go, history = false }) {
       {rows.length ? (
         <List {...{ data, rows, detail }} dates={history} />
       ) : (
-        <Empty text="Tidak ada unggahan di tampilan ini.">
+        <Empty text="Belum ada thread yang cocok.">
           <button
             className="link"
             onClick={() => {
               set(-1);
-              channel(-1);
+              search("");
               setDate("");
             }}
           >
@@ -317,8 +296,7 @@ export function Agenda({ data, detail, go, history = false }) {
     </section>
   );
 }
-export function Calendar({ data, detail, create, advance }) {
-  const [day, setDay] = useState(data.day);
+export function Calendar({ data, detail, create, advance, day, setDay }) {
   const rows = data.posts
     .filter((i) => i.day === day && i.state !== 3)
     .sort((a, b) => a.time.localeCompare(b.time));
@@ -356,7 +334,7 @@ export function Calendar({ data, detail, create, advance }) {
               {fmt(d, { weekday: "short" })}
               <b>{+d.slice(-2)}</b>
               <div>
-                {Array.from({ length: Math.min(4, num) }, (_, k) => (
+                {Array.from({ length: Math.min(5, num) }, (_, k) => (
                   <i key={k} />
                 ))}
               </div>
@@ -368,7 +346,7 @@ export function Calendar({ data, detail, create, advance }) {
         <h3>{fmt(day)}</h3>
         {day >= data.day && (
           <button className="link" onClick={() => create(null, day)}>
-            + Buat konten
+            + Tulis thread
           </button>
         )}
       </header>
@@ -384,6 +362,7 @@ export function Calendar({ data, detail, create, advance }) {
         </span>
         <button
           className="link"
+          disabled={data.paused}
           onClick={() => {
             const d = advance();
             if (d) setDay(d);

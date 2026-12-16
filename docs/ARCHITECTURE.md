@@ -2,6 +2,8 @@
 
 [Beranda](../README.md) · [Kontrak API dan data](API-DATA.md) · [Rencana uji](DELIVERY.md)
 
+**Prototipe di Vercel.** React menyimpan ruang kerja lokal di `thales:threads-v2`. Saat dibuka pertama kali, aplikasi mengambil katalog, produk tersimpan, jam simulasi, status jeda, unggahan dan draf Threads dari `thales:demo-v1` bila tersedia. Ruang kerja lama tetap utuh. Usulan waktu disusun di browser. Jam simulasi maju atas perintah pengguna.
+
 **Usulan untuk pilot satu kreator.** Satu Worker menangani API dan pemicu terjadwal. D1 menyimpan status persisten agar jadwal tetap berjalan saat browser ditutup. Untuk volume awal, tabel pekerjaan di D1 mengurangi jumlah layanan yang harus dioperasikan.
 
 ```mermaid
@@ -16,10 +18,9 @@ flowchart TD
     Job --> Gate{"Izin dan revisi valid?"}
     Gate -->|Tidak| Hold["Tahan dan catat alasan"]
     Hold --> DB
-    Gate -->|Ya| Adapter["Pengirim per kanal"]
+    Gate -->|Ya| Adapter["Pengirim Threads"]
     Adapter --> Threads["Threads"]
-    Adapter --> Telegram["Telegram"]
-    Adapter --> Result["Simpan hasil per tujuan"]
+    Threads --> Result["Simpan hasil unggahan"]
     Result --> DB
 ```
 
@@ -27,7 +28,7 @@ flowchart TD
 
 | Bagian | Keputusan |
 | --- | --- |
-| Web | Dasbor berupa aplikasi satu halaman berbasis React dan JavaScript (JSX). Vite menangani pengembangan lokal dan build produksi. Sajikan aset statis melalui Pages atau Worker. Arahkan `/api/v1` ke Worker pada origin yang sama. Token penyedia tetap di server. |
+| Web | Dasbor berupa aplikasi satu halaman berbasis React dan JavaScript (JSX). Vite menangani pengembangan lokal dan build produksi. Sajikan aset statis melalui Vercel. Arahkan `/api/v1` ke Worker pada origin yang sama. Token penyedia tetap di server. |
 | HTTP | TypeScript dan Hono memvalidasi identitas, masukan, kepemilikan, batas frekuensi, dan transisi. Hanya layanan ini yang dapat membuat persetujuan atas permintaan pemilik. |
 | D1 | Simpan revisi, jadwal, percobaan, dan bukti. Gunakan kueri berparameter dan indeks untuk pekerjaan jatuh tempo. Hindari pemindaian seluruh tabel pada setiap menit. |
 | Penjadwal | Cron memanggil logika domain yang sama dengan HTTP. Proses maksimal 10 tujuan per putaran sebagai asumsi awal. Jam server UTC, tampilan dan kuota harian WIB. |
@@ -35,7 +36,7 @@ flowchart TD
 
 ## Satu jadwal, satu tujuan
 
-1. Saat menyetujui, ikat versi konten, versi produk, akun tujuan, URL, harga yang ditampilkan, dan pengungkapan ke hash payload final. Satu kampanye dengan dua kanal memiliki dua persetujuan dan dua pekerjaan terpisah.
+1. Saat menyetujui, ikat versi konten, versi produk, akun tujuan, URL, harga yang ditampilkan, dan pengungkapan ke hash payload final. Setiap draf dari pilihan massal memiliki persetujuan dan jadwal sendiri. Untuk seri, sertakan urutan seluruh bagian dalam hash.
 2. Saat menjadwalkan, validasi transisi dan kuota dalam operasi tulis bersyarat. Hindari pola baca kuota lalu tulis tanpa proteksi. Simpan audit dan pekerjaan secara atomik. Konflik tidak boleh meninggalkan sebagian perubahan.
 3. Pada tiap putaran, cari pekerjaan jatuh tempo berdasarkan `next_attempt_at`. Klaim secara atomik dengan `UPDATE ... WHERE state IN ('scheduled','retry_wait') AND next_attempt_at <= ? RETURNING ...` yang dibatasi ID. Hanya penerima baris boleh lanjut. Beri `lease_token` unik dan masa klaim 90 detik.
 4. Periksa lagi jeda, identitas akun, persetujuan, hash, kesegaran harga, dan status pembatalan. Sebelum panggilan eksternal, ubah `claimed` menjadi `sending` dengan syarat token masih valid dan izin masih berlaku. Simpan percobaan di transaksi yang sama. Jika tidak ada baris berubah, hentikan.
@@ -56,7 +57,6 @@ flowchart TD
 
 - **Shopee.** Gunakan [Explorer Indonesia](https://open-api.affiliate.shopee.co.id/explorer/v2) untuk menguji `productOfferV2`, `generateShortLink`, `conversionReport`, dan `validatedReport` secara terpisah. Verifikasi skema, unit uang, paginasi, cakupan dan hak akun sebelum aktivasi. Bila akses tidak tersedia, nonaktifkan fitur terkait tanpa mengganggu input manual.
 - **Threads.** Ikuti [koleksi resmi Meta](https://www.postman.com/meta/threads/documentation/dht3nzz/threads-api). Simpan ID kontainer saat dibuat dan ID unggahan setelah publikasi. Jangan menandai kontainer sebagai unggahan sukses. Untuk seri, isi `reply_to_id` dari unggahan sebelumnya yang sudah terkonfirmasi.
-- **Telegram.** Periksa identitas kanal dan hak bot untuk mengirim. Gunakan [Bot API](https://core.telegram.org/bots/api) dengan `sendMessage` untuk teks. Simpan pasangan chat dan ID pesan. Jangan log URL permintaan yang mengandung token.
 - **AI.** Berikan hanya fakta produk terpilih. Perlakukan deskripsi penjual sebagai data yang tidak tepercaya. Model tidak diberi hak melakukan publikasi. Tambahkan URL, harga, dan pengungkapan dari kode. Jika kuota habis atau validasi keluaran gagal, sediakan templat lokal.
 
 ## Operasi dan keamanan

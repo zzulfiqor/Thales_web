@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   ArrowRight,
   Check,
@@ -7,20 +7,38 @@ import {
   Search,
   Plus,
   Bookmark,
+  ArrowUp,
+  ArrowDown,
+  X,
+  Copy,
+  Trash2,
+  FilePenLine,
+  Layers,
+  CheckSquare,
+  Square,
+  Clock3,
+  Undo2,
 } from "lucide-react";
 import { Channel, Pic, Badge } from "./ui";
 import {
   money,
-  channels,
-  caption,
-  finalText,
+  conflict,
+  slots,
+  templates,
+  renderParts,
+  lengthOf,
   commission,
   score,
   fmt,
-  offset,
 } from "./data";
 
-export function Catalog({ data, toggle, product, add, select }) {
+export function Catalog({ data, toggle, product, add, select, batch }) {
+  const [picking, pick] = useState(false),
+    [ids, choose] = useState([]);
+  function mark(id) {
+    choose(ids.includes(id) ? ids.filter((n) => n !== id) : [...ids, id]);
+  }
+
   const [q, search] = useState(""),
     [cat, setCat] = useState("Semua kategori"),
     [sort, order] = useState("Skor tertinggi"),
@@ -91,25 +109,72 @@ export function Catalog({ data, toggle, product, add, select }) {
           <Bookmark fill={fav ? "currentColor" : "none"} />
           Tersimpan
         </button>
+        {batch && (
+          <button
+            className="btn"
+            aria-pressed={picking}
+            onClick={() => {
+              pick(!picking);
+              choose([]);
+            }}
+          >
+            <Layers />
+            {picking ? "Batal" : "Pilih banyak"}
+          </button>
+        )}
       </div>
+      {picking && (
+        <div className="batch">
+          <span>{ids.length} dipilih</span>
+          <button
+            className="link"
+            onClick={() =>
+              choose([...new Set([...ids, ...items.map((p) => p.id)])])
+            }
+          >
+            Pilih semua hasil
+          </button>
+          <button
+            className="btn primary"
+            disabled={!ids.length}
+            onClick={() =>
+              batch(ids.map((id) => data.products.find((p) => p.id === id)))
+            }
+          >
+            Buat draf
+          </button>
+        </div>
+      )}
       <div className="grid">
         {items.map((p) => (
           <article key={p.id}>
             <button
               className="prod"
-              onClick={() => (select ? select(p) : product(p))}
+              aria-pressed={picking ? ids.includes(p.id) : undefined}
+              onClick={() =>
+                picking ? mark(p.id) : select ? select(p) : product(p)
+              }
             >
               <Pic p={p} />
+              {picking && (
+                <span className="marker">
+                  {ids.includes(p.id) ? <CheckSquare /> : <Square />}
+                </span>
+              )}
               <b>{p.name}</b>
               <span>
                 {money(p.price)} · Komisi {p.fee}%
               </span>
               <span className="gold">
-                {select
-                  ? "Pilih produk"
-                  : score(p)
-                    ? "Skor " + score(p).toLocaleString("id-ID")
-                    : "Lihat detail"}{" "}
+                {picking
+                  ? ids.includes(p.id)
+                    ? "Dipilih"
+                    : "Pilih"
+                  : select
+                    ? "Pilih produk"
+                    : score(p)
+                      ? "Skor " + score(p).toLocaleString("id-ID")
+                      : "Lihat detail"}{" "}
                 <ArrowRight size={15} />
               </span>
             </button>
@@ -237,68 +302,181 @@ export function Add({ save }) {
     </form>
   );
 }
-export function Composer({ p, data, day, submit, back, initial, save }) {
-  const tomorrow = data.now >= "20:30" && day === data.day;
-  const [d, set] = useState(
-    initial || {
-      pid: p.id,
-      day: tomorrow ? offset(day, 1) : day,
-      time: "20:30",
-      texts: [caption(p, 0), caption(p, 1)],
-      targets: [0, 1],
-    },
+export function Drafts({ data, resume, duplicate, create, remove }) {
+  const [q, search] = useState("");
+  const rows = data.drafts
+    .map((d) => ({ ...d, p: data.products.find((p) => p.id === d.pid) }))
+    .filter((d) =>
+      [d.p.name, ...d.parts]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.toLowerCase().trim()),
+    );
+  if (!data.drafts.length)
+    return (
+      <div className="empty notebook">
+        <FilePenLine size={36} />
+        <h2>Mulai thread pertamamu</h2>
+        <p>Setiap suntingan tersimpan otomatis di browser ini.</p>
+        <button className="btn primary" onClick={() => create()}>
+          Pilih produk
+          <ArrowRight />
+        </button>
+        <a href="#produk" className="link">
+          Buat beberapa draf sekaligus
+        </a>
+      </div>
+    );
+  return (
+    <>
+      <header className="draftHeader">
+        <h2>{data.drafts.length} draf</h2>
+        <label className="search">
+          <Search size={16} />
+          <input
+            type="search"
+            aria-label="Cari draf"
+            placeholder="Cari draf"
+            value={q}
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
+      </header>
+      {!rows.length && <p className="empty">Tidak ada draf yang cocok.</p>}
+      {rows.map((d) => (
+        <article key={d.id} className="draftrow">
+          <button className="draftbtn" onClick={() => resume(d)}>
+            <Pic p={d.p} />
+            <span className="pinfo">
+              <b>{d.p.name}</b>
+              <small className="snippet">
+                {d.parts.length} bagian · {d.parts[0] || "Belum ada teks"}
+              </small>
+            </span>
+          </button>
+          <div className="tools">
+            <button className="btn small" onClick={() => resume(d)}>
+              Lanjutkan
+            </button>
+            <button
+              className="bare"
+              title="Duplikat"
+              aria-label={"Duplikat " + d.p.name}
+              onClick={() => duplicate(d)}
+            >
+              <Copy />
+            </button>
+            <button
+              className="bare"
+              title="Hapus"
+              aria-label={"Hapus " + d.p.name}
+              onClick={() => remove(d)}
+            >
+              <Trash2 />
+            </button>
+          </div>
+        </article>
+      ))}
+    </>
   );
-  const [preview, view] = useState(false),
-    [ch, channel] = useState(d.targets[0]),
-    [ok, approve] = useState([]),
-    [error, warn] = useState("");
-  function change(patch) {
-    set({ ...d, ...patch });
-    approve([]);
-    warn("");
-  }
-  const canSend =
-    d.targets.every((i) => ok.includes(i)) && d.targets.length > 0;
-  function send() {
-    if (!d.day || !d.time || d.day + d.time <= data.day + data.now)
-      return warn("Pilih waktu setelah jam simulasi saat ini.");
-    for (let c of d.targets) {
-      const onDay = data.posts.filter(
-        (a) => a.ch === c && a.day === d.day && a.state !== 3,
-      );
-      if (data.paused[c])
-        return warn(
-          channels[c] +
-            " sedang dijeda. Aktifkan di Koneksi atau ubah pilihan kanal.",
-        );
-      if (
-        data.posts.some(
-          (a) =>
-            a.ch === c &&
-            a.pid === p.id &&
-            a.state !== 3 &&
-            Math.abs(
-              Date.parse(a.day + "T" + a.time + "Z") -
-                Date.parse(d.day + "T" + d.time + "Z"),
-            ) < 86400000,
-        )
-      )
-        return warn(
-          "Produk ini sudah ada di " +
-            channels[c] +
-            " dalam rentang 24 jam. Pilih hari atau kanal lain.",
-        );
-      if (onDay.length >= 5)
-        return warn(
-          "Batas lima unggahan tercapai di " +
-            channels[c] +
-            ". Pilih hari lain.",
-        );
+}
+function CopyText({ text }) {
+  const [state, set] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      set("Tersalin");
+      setTimeout(() => set(""), 1800);
+    } catch {
+      set("Pilih teks dan salin manual");
     }
-    submit(d);
   }
   return (
-    <div className="stack">
+    <button type="button" className="link" onClick={copy}>
+      {state === "Tersalin" ? <Check size={14} /> : <Copy size={14} />}
+      {state || "Salin teks"}
+    </button>
+  );
+}
+function Preview({ p, parts }) {
+  return (
+    <div>
+      {renderParts(p, parts).map((text, i) => (
+        <div key={i} className="reviewPart">
+          <p>{text}</p>
+          <div className="btwn">
+            <small>
+              {i + 1}/{parts.length} · {lengthOf(text)} karakter
+            </small>
+            <CopyText text={text} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Suggestions({ data, pid, day, time, ignoreId, choose }) {
+  const options = slots(data, pid, day, ignoreId);
+  if (!options.length) return null;
+  return (
+    <div className="suggest">
+      <small>Waktu kosong · WIB</small>
+      <div>
+        {options.map((v) => (
+          <button
+            type="button"
+            key={v.day + v.time}
+            aria-pressed={v.day === day && v.time === time}
+            onClick={() => choose(v)}
+          >
+            {v.day === data.day
+              ? "Hari ini"
+              : fmt(v.day, { day: "numeric", month: "short" })}{" "}
+            · {v.time}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
+  const [d, set] = useState(initial),
+    [preview, view] = useState(false),
+    [undo, remember] = useState(null),
+    [custom, reveal] = useState(false);
+  const box = useRef(null);
+  const texts = renderParts(p, d.parts);
+  const blocked = conflict(data, d);
+  const invalid = d.parts.some(
+    (part, i) => !part.trim() || lengthOf(texts[i]) > 500,
+  );
+  function change(patch) {
+    const next = { ...d, ...patch };
+    set(next);
+    onSave(next);
+  }
+  function replace(parts, focus) {
+    remember(d.parts);
+    change({ parts });
+    if (focus !== undefined)
+      requestAnimationFrame(() =>
+        box.current?.querySelectorAll("textarea")[focus]?.focus(),
+      );
+  }
+  function swap(i, j) {
+    const parts = [...d.parts];
+    [parts[i], parts[j]] = [parts[j], parts[i]];
+    replace(parts, j);
+  }
+  function review(value) {
+    view(value);
+    requestAnimationFrame(() => {
+      box.current?.closest("dialog")?.scrollTo(0, 0);
+      box.current?.focus({ preventScroll: true });
+    });
+  }
+  return (
+    <div className="threadform" ref={box} tabIndex={-1}>
       <div className="summary">
         <Pic p={p} />
         <div>
@@ -307,136 +485,150 @@ export function Composer({ p, data, day, submit, back, initial, save }) {
             {money(p.price)} · Komisi {p.fee}%
           </small>
         </div>
-        {!preview && (
-          <button className="link" onClick={back}>
-            Ganti
-          </button>
-        )}
+        <Channel />
       </div>
       {!preview ? (
         <>
-          <div>
-            <h3>Pilih kanal tujuan</h3>
-            <div className="split">
-              {channels.map((n, i) => (
-                <button
-                  key={i}
-                  className="option"
-                  aria-pressed={d.targets.includes(i)}
-                  onClick={() => {
-                    const targets = d.targets.includes(i)
-                      ? d.targets.filter((c) => c !== i)
-                      : [...d.targets, i];
-                    change({ targets });
-                    channel(targets.includes(i) ? i : (targets[0] ?? 0));
-                  }}
-                >
-                  <Channel ch={i} />
-                  {d.targets.includes(i) && <Check size={17} />}
-                </button>
-              ))}
-            </div>
+          <div className="formats">
+            <span>Templat</span>
+            {templates(p).map(([label, ...parts]) => (
+              <button
+                key={label}
+                aria-pressed={JSON.stringify(parts) === JSON.stringify(d.parts)}
+                onClick={() => replace(parts, 0)}
+              >
+                {label}
+              </button>
+            ))}
+            {undo && (
+              <button
+                onClick={() => {
+                  change({ parts: undo });
+                  remember(null);
+                }}
+                title="Urungkan perubahan struktur atau templat"
+                aria-label="Urungkan"
+              >
+                <Undo2 size={15} />
+              </button>
+            )}
           </div>
-          {d.targets.length > 0 && (
-            <>
-              <div className="tabs">
-                {d.targets.map((i) => (
-                  <button
-                    key={i}
-                    aria-pressed={ch === i}
-                    onClick={() => channel(i)}
-                  >
-                    {channels[i]}
-                  </button>
-                ))}
+          <div className="parts">
+            {d.parts.map((part, i) => (
+              <div className="threadpart" key={i}>
+                <div className="stepnum">{i + 1}</div>
+                <div>
+                  <div className="btwn">
+                    <b>{i ? "Balasan " + i : "Pembuka"}</b>
+                    <div className="tools">
+                      {d.parts.length > 1 && (
+                        <>
+                          <button
+                            disabled={!i}
+                            className="bare"
+                            aria-label={"Naikkan bagian " + (i + 1)}
+                            onClick={() => swap(i, i - 1)}
+                          >
+                            <ArrowUp />
+                          </button>
+                          <button
+                            disabled={i === d.parts.length - 1}
+                            className="bare"
+                            aria-label={"Turunkan bagian " + (i + 1)}
+                            onClick={() => swap(i, i + 1)}
+                          >
+                            <ArrowDown />
+                          </button>
+                          <button
+                            className="bare"
+                            aria-label={"Hapus bagian " + (i + 1)}
+                            onClick={() =>
+                              replace(d.parts.filter((_, j) => j !== i))
+                            }
+                          >
+                            <X />
+                          </button>
+                        </>
+                      )}
+                      <small
+                        className={lengthOf(texts[i]) > 500 ? "error" : ""}
+                      >
+                        {lengthOf(texts[i])}/500
+                      </small>
+                    </div>
+                  </div>
+                  <textarea
+                    rows={i ? 3 : 4}
+                    placeholder={
+                      i
+                        ? "Lanjutkan pemikiranmu…"
+                        : "Apa yang ingin kamu bagikan?"
+                    }
+                    aria-label={i ? "Balasan " + i : "Pembuka"}
+                    value={part}
+                    onChange={(e) => {
+                      remember(null);
+                      change({
+                        parts: d.parts.map((v, j) =>
+                          i === j ? e.target.value : v,
+                        ),
+                      });
+                    }}
+                  />
+                  {i === d.parts.length - 1 && (
+                    <small>
+                      Harga, tautan, dan keterangan afiliasi ikut dihitung di
+                      bagian terakhir.
+                    </small>
+                  )}
+                </div>
               </div>
-              <label>
-                Teks untuk {channels[ch]}
-                <textarea
-                  value={d.texts[ch]}
-                  onChange={(e) =>
-                    change({
-                      texts: d.texts.map((t, i) =>
-                        i === ch ? e.target.value : t,
-                      ),
-                    })
-                  }
-                  rows={4}
-                  maxLength={340}
-                />
-              </label>
-              <div className="btwn">
-                <button
-                  className="link"
-                  onClick={() =>
-                    change({
-                      texts: d.texts.map((t, i) =>
-                        i === ch
-                          ? caption(p, ch, Number(t !== caption(p, ch, 1)))
-                          : t,
-                      ),
-                    })
-                  }
-                >
-                  Ganti templat
-                </button>
-                <small>{d.texts[ch].length}/340</small>
-              </div>
-              <small>
-                Harga, tautan, dan keterangan afiliasi ditambahkan otomatis.
-              </small>
-            </>
+            ))}
+          </div>
+          <button
+            className="link"
+            onClick={() => replace([...d.parts, ""], d.parts.length)}
+          >
+            <Plus size={16} />
+            Tambah balasan
+          </button>
+          {invalid && (
+            <small role="alert" className="error">
+              Isi setiap bagian dengan maksimal 500 karakter termasuk keterangan
+              otomatis.
+            </small>
           )}
-          <div className="actions">
-            <button
-              className="btn"
-              disabled={!d.targets.length}
-              onClick={() => save(d)}
-            >
-              Simpan draf
-            </button>
-            <button
-              className="btn primary"
-              disabled={
-                !d.targets.length || d.targets.some((i) => !d.texts[i].trim())
-              }
-              onClick={() => view(true)}
-            >
-              Tinjau konten <ArrowRight />
-            </button>
-          </div>
         </>
       ) : (
-        <>
-          {d.targets.map((c) => (
-            <div key={c} className="post">
-              <Channel ch={c} />
-              <p>{finalText(p, d.texts[c])}</p>
-              <label className="approve">
-                <input
-                  type="checkbox"
-                  checked={ok.includes(c)}
-                  onChange={() =>
-                    approve(
-                      ok.includes(c) ? ok.filter((i) => i !== c) : [...ok, c],
-                    )
-                  }
-                />
-                Setujui untuk {channels[c]}
-              </label>
-            </div>
-          ))}
+        <div className="post">
+          <h3>Pratinjau Threads</h3>
+          <Preview p={p} parts={d.parts} />
+        </div>
+      )}
+      <div className="picktime">
+        <div className="btwn">
+          <h3>
+            <Clock3 size={16} />{" "}
+            {fmt(d.day || data.day, { day: "numeric", month: "short" })} ·{" "}
+            {d.time || "—"} WIB
+          </h3>
+          <button
+            className="link"
+            aria-expanded={custom}
+            onClick={() => reveal(!custom)}
+          >
+            {custom ? "Tutup pengaturan" : "Atur waktu"}
+          </button>
+        </div>
+        {custom && (
           <div className="split">
             <label>
               Tanggal
               <input
                 type="date"
-                value={d.day}
                 min={data.day}
-                onChange={(e) => {
-                  set({ ...d, day: e.target.value });
-                  warn("");
-                }}
+                value={d.day}
+                onChange={(e) => change({ day: e.target.value })}
               />
             </label>
             <label>
@@ -444,43 +636,79 @@ export function Composer({ p, data, day, submit, back, initial, save }) {
               <input
                 type="time"
                 value={d.time}
-                onChange={(e) => {
-                  set({ ...d, time: e.target.value });
-                  warn("");
-                }}
+                onChange={(e) => change({ time: e.target.value })}
               />
             </label>
           </div>
-          <small>
-            Simulasi · {fmt(data.day)} pukul {data.now} WIB. Tidak ada unggahan
-            sungguhan.
+        )}
+        <Suggestions
+          data={data}
+          pid={p.id}
+          day={d.day}
+          time={d.time}
+          choose={change}
+        />
+        {(blocked || data.paused) && (
+          <small role="alert" className="error">
+            {blocked || "Jadwal dijeda. Aktifkan kembali lewat menu Simulasi."}
           </small>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="actions">
-            <button
-              className="btn"
-              onClick={() => {
-                view(false);
-                warn("");
-              }}
-            >
-              <ChevronLeft />
-              Edit
-            </button>
-            <button disabled={!canSend} className="btn primary" onClick={send}>
-              <CalendarDays /> Jadwalkan
-            </button>
-          </div>
-        </>
+        )}
+      </div>
+      {preview && (
+        <small>Simulasi lokal. Thread ini tidak dikirim ke akun asli.</small>
       )}
+      <div className="composerActions">
+        <small>
+          {!local
+            ? "Penyimpanan lokal tidak tersedia"
+            : data.drafts.some((x) => x.id === d.id)
+              ? "Draf tersimpan otomatis"
+              : "Tersimpan saat disunting"}
+        </small>
+        <div className="actions">
+          {preview ? (
+            <>
+              <button className="btn" onClick={() => review(false)}>
+                <ChevronLeft />
+                Edit
+              </button>
+              <button
+                className="btn primary"
+                disabled={!!blocked || data.paused || invalid}
+                onClick={() => submit(d)}
+              >
+                <CalendarDays />
+                Setujui &amp; jadwalkan
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="btn"
+                onClick={() => {
+                  onSave(d);
+                  onDone();
+                }}
+              >
+                Simpan draf
+              </button>
+              <button
+                className="btn primary"
+                disabled={invalid}
+                onClick={() => review(true)}
+              >
+                Tinjau thread
+                <ArrowRight />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
-export function Detail({ item, data, update }) {
+
+export function Detail({ item, data, update, duplicate }) {
   const [ref, edit] = useState(""),
     [cancel, ask] = useState(false),
     [date, setDate] = useState(item.day),
@@ -488,25 +716,8 @@ export function Detail({ item, data, update }) {
     [error, warn] = useState("");
   const p = data.products.find((p) => p.id === item.pid);
   function reschedule() {
-    if (!date || !time || date + time <= data.day + data.now)
-      return warn(
-        "Waktu harus setelah " + fmt(data.day) + " pukul " + data.now + " WIB.",
-      );
-    const rest = data.posts.filter(
-      (i) => i.id !== item.id && i.ch === item.ch && i.state !== 3,
-    );
-    if (
-      rest.filter((i) => i.day === date).length >= 5 ||
-      rest.some(
-        (i) =>
-          i.pid === item.pid &&
-          Math.abs(
-            Date.parse(i.day + "T" + i.time + "Z") -
-              Date.parse(date + "T" + time + "Z"),
-          ) < 86400000,
-      )
-    )
-      return warn("Batas harian atau jarak unggahan 24 jam terlampaui.");
+    const reason = conflict(data, { day: date, time, pid: item.pid }, item.id);
+    if (reason) return warn(reason);
     update({ ...item, day: date, time }, "Jadwal diubah");
   }
   return (
@@ -522,10 +733,10 @@ export function Detail({ item, data, update }) {
       </div>
       <div className="post">
         <div className="btwn">
-          <Channel ch={item.ch} />
+          <Channel />
           <Badge {...{ item, paused: data.paused }} />
         </div>
-        <p>{finalText(p, item.text)}</p>
+        <Preview p={p} parts={item.parts} />
       </div>
       {item.state === 0 && (
         <>
@@ -564,7 +775,7 @@ export function Detail({ item, data, update }) {
       {item.state === 1 &&
         (cancel ? (
           <>
-            <p>Batalkan jadwal {channels[item.ch]} untuk produk ini?</p>
+            <p>Batalkan jadwal Threads untuk produk ini?</p>
             <div className="actions">
               <button className="btn" onClick={() => ask(false)}>
                 Kembali
@@ -600,6 +811,14 @@ export function Detail({ item, data, update }) {
                 />
               </label>
             </div>
+            <Suggestions
+              {...{ data, pid: item.pid, day: date, time, ignoreId: item.id }}
+              choose={(v) => {
+                setDate(v.day);
+                setTime(v.time);
+                warn("");
+              }}
+            />
             {error && <p className="error">{error}</p>}
             <div className="actions">
               <button className="link danger" onClick={() => ask(true)}>
@@ -615,6 +834,12 @@ export function Detail({ item, data, update }) {
             </div>
           </>
         ))}
+      {item.state !== 0 && (
+        <button className="link" onClick={() => duplicate(item)}>
+          <Copy size={16} />
+          Salin ke draf baru
+        </button>
+      )}
       {item.state === 2 && (
         <p className="notice">ID unggahan simulasi · {item.ref}</p>
       )}

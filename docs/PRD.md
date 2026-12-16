@@ -2,13 +2,13 @@
 
 [Beranda](../README.md) · [Alur layar](UX.md) · [Backlog](DELIVERY.md)
 
-**Draf v0.1 · 16 Desember 2026**
+**Draf v0.2 · 16 Desember 2026**
 
-Sasaran awal adalah kreator afiliasi Shopee Indonesia yang mengelola akun Threads dan kanal Telegram miliknya sendiri. Pilot memakai satu pemilik, satu ruang kerja, mata uang rupiah, dan zona waktu Asia/Jakarta.
+Sasaran awal adalah kreator afiliasi Shopee Indonesia yang mengelola satu akun Threads miliknya sendiri. Pilot memakai satu pemilik, satu ruang kerja, mata uang rupiah, dan zona waktu Asia/Jakarta.
 
 ## Masalah dan hasil yang diinginkan
 
-Kreator harus memindahkan detail produk, menyesuaikan tulisan per kanal, mengingat jadwal, dan mencocokkan laporan di tempat berbeda. Harga bisa berubah di antara penyusunan dan penerbitan. Saat salah satu kanal gagal, mengulang seluruh kampanye berisiko menerbitkan konten dua kali.
+Kreator harus memindahkan detail produk, menjaga beberapa draf tetap terpisah, mengingat jadwal, dan mencocokkan laporan di tempat berbeda. Harga bisa berubah di antara penyusunan dan penerbitan. Saat hasil pengiriman belum jelas, mengirim ulang berisiko menerbitkan konten dua kali.
 
 Thales harus memperpendek waktu persiapan, memperlihatkan alasan pemilihan produk, dan memberi bukti untuk setiap hasil kirim. Komisi hanya diakui sesuai status laporan Shopee.
 
@@ -16,27 +16,31 @@ Thales harus memperpendek waktu persiapan, memperlihatkan alasan pemilihan produ
 
 | Tahap | Yang bisa dilakukan kreator |
 | --- | --- |
-| P0 · Pilot | Input manual atau CSV, pilih produk, buat dan sunting teks, setujui per kanal, jadwalkan unggahan tunggal, pantau dan pulihkan pengiriman. |
+| P0 · Pilot | Input manual atau CSV, pilih produk, buat dan sunting teks, setujui revisi, jadwalkan unggahan tunggal, pantau dan pulihkan pengiriman. |
 | P1 · Setelah pilot | Pencarian dan tautan via API Shopee, laporan konversi dan validasi, seri Threads, satu gambar berizin per unggahan. Tiap fitur diaktifkan sendiri. |
 | P2 · Eksperimen | Aturan otomatis yang diaktifkan pemilik dengan batas harian, pengujian variasi konten, rekomendasi jam tayang. |
 
 Di luar pilot terdapat akun tim, pembayaran komisi, pembuatan video, pengiriman pesan pribadi massal, Instagram, dan Facebook. Thales tidak mengambil data dengan scraping. Gunakan media promosi yang didaftarkan dan disetujui sesuai [ketentuan Shopee](https://help.shopee.co.id/portal/4/article/71217).
 
+**Prototipe saat ini** menyimpan data di browser. Penyusunan seri, persetujuan, dan penjadwalan dapat diuji secara lokal. Publikasi seri lewat API tetap di P1. Kebutuhan di bawah berlaku untuk implementasi produksi.
+
 ## Kebutuhan dan kriteria penerimaan
 
 | ID | Kebutuhan | Diterima ketika |
 | --- | --- | --- |
-| R01 | Kelola koneksi dan jeda | Pemilik melihat akun tujuan dan izin tiap kanal. Kanal terputus atau dijeda tidak menerima kiriman baru. Mode simulasi tampak jelas. |
+| R01 | Kelola koneksi dan jeda | Pemilik melihat akun Threads beserta izinnya. Akun terputus atau dijeda tidak menerima kiriman baru. Mode simulasi tampak jelas. |
 | R02 | Masukkan katalog | Input manual dan CSV melewati validasi yang sama. Pratinjau membedakan baru, berubah, duplikat, dan salah. Hanya baris valid yang dikonfirmasi masuk. |
 | R03 | Pilih berdasarkan alasan | Filter kategori dan harga dapat digabung. Skor memperlihatkan komponennya. Produk tanpa data lengkap tetap bisa dipilih manual. |
-| R04 | Susun rekomendasi | Tersedia draf terpisah per kanal, templat lokal saat AI gagal, serta pratinjau final berisi pengungkapan afiliasi dan tautan yang sesuai produk. |
+| R04 | Susun rekomendasi | Tersedia daftar draf dengan pencarian dan simpan otomatis, templat lokal, serta pratinjau final berisi pengungkapan afiliasi dan tautan yang sesuai produk. |
 | R05 | Kendalikan versi | Persetujuan mengikat revisi, produk, dan akun tujuan. Perubahan materi membatalkan persetujuan serta jadwal yang belum dikirim. |
 | R06 | Atur waktu | Jadwal lampau ditolak. Jam WIB yang dipilih tetap sama setelah muat ulang. Pembatalan sebelum pengiriman mencegah publikasi. |
-| R07 | Kirim dan pulihkan | Satu hasil per tujuan. Kiriman sukses menyimpan ID eksternal. Hasil ambigu meminta pemeriksaan. Pengulangan hanya memproses tujuan yang aman. |
-| R08 | Audit aktivitas | Pemilik dapat memfilter tanggal, kanal dan status, melihat waktu percobaan, alasan tertahan, dan tindakan berikutnya tanpa membuka log server. |
+| R07 | Kirim dan pulihkan | Kiriman sukses menyimpan ID eksternal. Hasil ambigu meminta pemeriksaan. Pengulangan hanya memproses unggahan yang aman. |
+| R08 | Audit aktivitas | Pemilik dapat memfilter tanggal dan status, melihat waktu percobaan, alasan tertahan, dan tindakan berikutnya tanpa membuka log server. |
 | R09 | Sinkronkan Shopee | Jika fitur tersedia, hasil penawaran dan tautan resmi menyimpan sumber serta waktu pembaruan. Jika akses gagal, mode manual tetap bekerja. |
 | R10 | Susun seri dan media | Balasan mengikuti ID induk yang terkonfirmasi. Kegagalan menghentikan bagian berikutnya. Gambar harus berizin dan dapat diakses platform. |
 | R11 | Rekonsiliasi hasil | Impor ulang tidak menggandakan nilai. Estimasi dan nilai tervalidasi disajikan terpisah. Data tanpa bukti atribusi tetap di kelompok tersendiri. |
+| R12 | Siapkan draf massal | Satu pilihan membuat satu draf per produk baru. Draf lama tetap utuh. Selama tersedia, saran jam berbeda dalam satu pilihan. Kalender baru berubah setelah persetujuan. |
+| R13 | Percepat tinjauan | Pengguna bisa mencari teks, menggandakan draf, menyusun ulang balasan, dan melihat tiga usulan waktu yang lolos pemeriksaan. Waktu manual diperiksa lagi saat dijadwalkan. |
 
 ## Keputusan produk untuk pilot
 
@@ -55,6 +59,6 @@ Ambil baseline manual untuk sepuluh rekomendasi sejenis. Evaluasi pertama setela
 | Waktu persiapan | Median dari memilih produk sampai menyetujui draf pertama dibanding baseline | Turun ≥ 30% |
 | Tepat waktu | Tujuan yang terkonfirmasi dalam 5 menit sejak jadwal dibagi semua tujuan jatuh tempo, kecuali yang dibatalkan atau dijeda pemilik sebelum jatuh tempo | ≥ 95% |
 | Kendali | Publikasi tanpa izin revisi yang benar atau publikasi ganda terkonfirmasi | 0 insiden |
-| Keterlacakan | Pengiriman sukses dengan kanal, revisi, waktu, dan ID eksternal dibagi seluruh sukses | 100% |
+| Keterlacakan | Pengiriman sukses dengan akun Threads, revisi, waktu, dan ID eksternal dibagi seluruh sukses | 100% |
 
 Keluarkan simulasi dari metrik produksi. Pesanan dan komisi dipantau setelah R11 tersedia. Perubahan komisi tidak dengan sendirinya membuktikan pengaruh Thales.

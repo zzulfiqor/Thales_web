@@ -1,4 +1,3 @@
-export const channels = ["Threads", "Telegram"];
 export const status = ["Perlu dicek", "Terjadwal", "Terkirim", "Dibatalkan"];
 export const money = (n) => "Rp" + n.toLocaleString("id-ID");
 export const score = (p) =>
@@ -24,21 +23,6 @@ export const fmt = (
     timeZone: "Asia/Jakarta",
     ...options,
   });
-export function caption(p, c, kind = 0) {
-  if (kind === 1)
-    return (
-      p.name +
-      " untuk kamu yang suka " +
-      (p.cat === "Rumah" ? "menata sudut rumah." : "barang fungsional.") +
-      " " +
-      p.tip
-    );
-  return (
-    (c
-      ? "Pilihan dari Ruang Kos hari ini — " + p.name + ".\n\n"
-      : p.name + ". ") + p.tip
-  );
-}
 export const finalText = (p, text) =>
   text.trim() +
   "\n\n" +
@@ -142,24 +126,35 @@ export function seed() {
   }));
   const day = "2026-12-17";
   const posts = [
-    [6, 0, "15:30", 0],
-    [2, 1, "17:30", 1],
-    [3, 0, "19:00", 1],
-    [1, 1, "20:30", 1],
-    [4, 0, "13:00", 2],
-    [6, 1, "15:30", 2],
-    [5, 1, "10:00", 2],
-    [7, 0, "09:30", 1, 1],
-    [8, 1, "16:00", 1, 2],
-    [2, 0, "11:15", 2, -1],
-  ].map(([pid, ch, time, state, n = 0], id) => ({
+    [
+      6,
+      "15:30",
+      0,
+      "Meja kos mulai penuh? Coba pindahkan buku dan kabel ke rak kecil ini.",
+    ],
+    [
+      2,
+      "17:30",
+      1,
+      "Sudut baca terasa terlalu dingin? Coba lampu dengan cahaya hangat.",
+    ],
+    [
+      3,
+      "19:00",
+      1,
+      "Meja kerja cuma selebar 80 cm? Cek ukuran keyboard sebelum membeli.",
+    ],
+    [4, "13:00", 2, "Satu speaker untuk meja kerja dan balkon."],
+    [7, "09:30", 1, "Ritual kopi pagi dengan dua alat sederhana.", 1],
+    [8, "16:00", 1, "Kamera kecil untuk mengabadikan perjalanan.", 2],
+    [5, "11:15", 2, "Isi tas harian untuk ke kampus.", -1],
+  ].map(([pid, time, state, text, n = 0], id) => ({
     id,
     pid,
-    ch,
     time,
     state,
+    parts: id === 2 ? [text, products[pid].tip] : [text],
     day: offset(day, n),
-    text: caption(products[pid], ch),
     ref: state === 2 ? "sim_1830" + id : "",
   }));
   return {
@@ -168,7 +163,133 @@ export function seed() {
     day,
     now: "16:20",
     saved: [],
-    paused: [false, false],
-    draft: null,
+    paused: false,
+    drafts: [],
   };
+}
+
+export const storage = "thales:threads-v2";
+export function loadWorkspace(store) {
+  const current = store.getItem(storage);
+  if (current) return JSON.parse(current);
+  const prior = JSON.parse(store.getItem("thales:demo-v1"));
+  if (!prior) return seed();
+  const { products, saved, day, now, posts, draft, paused } = prior;
+  // Keep only the original Threads destination (index zero). Do not change the old workspace.
+  return {
+    products,
+    saved,
+    day,
+    now,
+    paused: !!paused[0],
+    posts: posts
+      .filter((i) => i.ch === 0)
+      .map(({ ch, text, ...item }) => ({ ...item, parts: [text] })),
+    drafts: draft?.targets?.includes(0)
+      ? [
+          {
+            id: "imported",
+            pid: draft.pid,
+            parts: [draft.texts[0]],
+            day: draft.day,
+            time: draft.time,
+          },
+        ]
+      : [],
+  };
+}
+
+export function templates(p) {
+  return [
+    ["Singkat", p.name + ". " + p.tip],
+    [
+      "Pertanyaan",
+      "Lagi cari rekomendasi " +
+        p.cat.toLowerCase() +
+        "? Coba lihat " +
+        p.name +
+        ".\n\n" +
+        p.tip,
+    ],
+    [
+      "Seri",
+      "Lagi mempertimbangkan " + p.name + "? Ini yang perlu kamu tahu.",
+      p.name + "\n\n" + p.tip,
+    ],
+  ];
+}
+export const renderParts = (p, parts) =>
+  parts.map((text, i) =>
+    i === parts.length - 1 ? finalText(p, text) : text.trim(),
+  );
+export const lengthOf = (text) => Array.from(text).length;
+export function conflict(data, slot, ignoreId) {
+  const { pid, day, time } = slot;
+  if (!day || !time || day + time <= data.day + data.now)
+    return "Pilih waktu setelah jam simulasi.";
+  const active = data.posts.filter((i) => i.id !== ignoreId && i.state !== 3);
+  const today = active.filter((i) => i.day === day);
+  if (today.length >= 5) return "Jadwal hari ini penuh (5 thread).";
+  if (today.some((i) => i.time === time)) return "Jam ini sudah terisi.";
+  const near = active.find(
+    (i) =>
+      i.pid === pid &&
+      Math.abs(
+        Date.parse(day + "T" + time + "Z") -
+          Date.parse(i.day + "T" + i.time + "Z"),
+      ) < 86400000,
+  );
+  if (near)
+    return (
+      "Beri jeda 24 jam dari thread produk ini (" +
+      fmt(near.day, { day: "numeric", month: "short" }) +
+      ", " +
+      near.time +
+      ")."
+    );
+  return "";
+}
+export function slots(data, pid, start, ignoreId) {
+  const result = [];
+  for (let n = 0; n < 14 && result.length < 3; n++) {
+    const day = offset(start && start >= data.day ? start : data.day, n);
+    for (const time of [
+      "08:00",
+      "10:30",
+      "12:00",
+      "15:00",
+      "17:30",
+      "19:00",
+      "20:30",
+      "21:30",
+    ]) {
+      if (!conflict(data, { pid, day, time }, ignoreId))
+        result.push({ day, time });
+      if (result.length === 3) break;
+    }
+  }
+  return result;
+}
+export function makeDraft(data, p, day, parts) {
+  return {
+    id: crypto.randomUUID(),
+    pid: p.id,
+    parts: parts || templates(p)[0].slice(1),
+    ...(slots(data, p.id, day)[0] || { day, time: "" }),
+  };
+}
+
+// Suggest distinct times within this selection without reserving real calendar slots.
+export function batchDrafts(data, items) {
+  const plan = { ...data, posts: [...data.posts] };
+  const selected = new Set(data.drafts.map((d) => d.pid));
+  const drafts = [];
+  for (const p of items) {
+    if (selected.has(p.id)) continue;
+    selected.add(p.id);
+    const draft = makeDraft(plan, p, data.day);
+    drafts.push(draft);
+    if (draft.time) plan.posts.push({ ...draft, state: 1 });
+  }
+  return drafts;
 }

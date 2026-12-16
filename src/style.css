@@ -1530,3 +1530,467 @@ details p {
     background: #111822bd;
   }
 }
+
+/* Threads workspace */
+.draftcount {
+  font-size: 12px;
+  min-width: 20px;
+  text-align: center;
+  background: #30291f;
+  color: var(--gold);
+  border-radius: 5px;
+}
+.pausebar,
+.batch,
+.draftrow,
+.draftbtn,
+.draftHeader,
+.stepnum,
+.bare,
+.formats,
+.picktime h3,
+.suggest > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pausebar {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  justify-content: space-between;
+}
+.hero p button {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #f7c47366;
+}
+.hero p button:hover {
+  color: white;
+}
+.snippet {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.snippet span {
+  color: #c9b18d;
+}
+.agenda header {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.agenda .tools {
+  flex-wrap: wrap;
+}
+.agendaSearch,
+.draftHeader .search {
+  max-width: 205px;
+  min-width: 130px;
+}
+.agendaSearch input,
+.draftHeader input {
+  height: 37px;
+  background: var(--base);
+}
+.agenda .tools:has(input[type="date"]) {
+  flex: 1;
+  justify-content: flex-end;
+}
+.agenda input[type="date"] {
+  height: 37px;
+}
+.row:hover .chev,
+.bare:hover {
+  color: var(--gold);
+}
+.badge.s0 {
+  border: 1px solid #654d28;
+}
+.row:hover .badge.s0 {
+  background: #573c18;
+}
+button .badge {
+  flex-shrink: 0;
+}
+@media (min-width: 941px) {
+  .hero .container {
+    padding: 34px 0 47px;
+  }
+  .hero .tools {
+    margin-top: 20px;
+  }
+  .home {
+    padding-top: 20px;
+  }
+  .bar {
+    height: 70px;
+  }
+  .row {
+    padding-block: 14px;
+  }
+}
+.batch {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  justify-content: space-between;
+  border: 1px solid #55442d;
+  padding: 10px 16px;
+  background: #211f1c;
+  margin-bottom: 18px;
+  border-radius: 12px;
+}
+.grid .marker {
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  color: white;
+  padding: 7px;
+  background: #10141dcc;
+  border-radius: 8px;
+}
+.marker svg {
+  width: 19px;
+  height: 19px;
+}
+.prod[aria-pressed="true"] .marker {
+  color: var(--gold);
+}
+.prod[aria-pressed="true"] .pic {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+.draftrow {
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.draftbtn {
+  flex: 1;
+  min-width: 0;
+  gap: 16px;
+}
+.draftbtn:hover b {
+  color: var(--gold);
+}
+.draftHeader {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 19px;
+}
+.bare {
+  border-radius: 7px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #b0baca;
+}
+.bare:hover {
+  background: #ffffff0b;
+}
+.bare svg {
+  width: 17px;
+}
+.notebook h2 {
+  margin-top: 20px;
+  color: white;
+}
+.notebook .link {
+  margin-top: 20px;
+}
+.threadform {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  outline: none;
+}
+.threadform .summary {
+  justify-content: flex-start;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.threadform .channel {
+  margin-left: auto;
+  color: #cbd1d9;
+}
+.threadform .summary .pic {
+  width: 43px;
+}
+.threadform .summary b {
+  font-size: 15px;
+}
+.threadform > .link,
+.reviewPart .link {
+  align-self: flex-start;
+  font-size: 13px;
+}
+.formats {
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.formats span {
+  margin-right: 6px;
+}
+.formats button,
+.suggest button {
+  font-weight: 520;
+  border: 1px solid #384350;
+  background: #111822;
+  color: #cdd3dd;
+  border-radius: 8px;
+  font-size: 13px;
+  padding: 7px 11px;
+  min-height: 35px;
+}
+.formats button:hover,
+.suggest button:hover {
+  border-color: var(--gold);
+}
+.formats button[aria-pressed="true"],
+.suggest button[aria-pressed="true"] {
+  background: #392f20;
+  color: var(--gold);
+  border-color: #85683a;
+}
+.threadpart {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 17px;
+}
+.threadpart:last-child {
+  padding-bottom: 0;
+}
+.threadpart:not(:last-child):before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: #4f4c45;
+  left: 14px;
+  top: 34px;
+  bottom: 4px;
+}
+.stepnum {
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+  color: var(--gold);
+  background: #393025;
+  font-size: 14px;
+  border-radius: 50%;
+}
+.threadpart .btwn {
+  min-height: 28px;
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+.threadpart .bare {
+  width: 30px;
+  height: 30px;
+}
+.threadpart .tools {
+  gap: 3px;
+}
+.threadpart textarea {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  min-height: 98px;
+  max-height: 230px;
+  margin-bottom: 8px;
+}
+.threadpart small {
+  font-size: 12px;
+}
+.threadpart .tools small {
+  margin-left: 6px;
+}
+.error {
+  color: #ffb7a8;
+}
+.picktime {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.picktime h3 {
+  font-size: 15px;
+}
+.picktime .link {
+  font-size: 13px;
+}
+.picktime .split {
+  margin-top: 14px;
+}
+.suggest {
+  margin: 10px 0 0;
+}
+.suggest > div {
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.suggest button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.composerActions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -8px -16px;
+  padding: 12px 8px 16px;
+  background: var(--panel);
+  border-top: 1px solid #313948;
+  z-index: 1;
+}
+.composerActions .actions {
+  padding: 0;
+  border: 0;
+}
+.composerActions small {
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+.reviewPart + .reviewPart {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.reviewPart .btwn {
+  margin-top: 12px;
+}
+.reviewPart .link {
+  font-size: 12px;
+}
+.threadform .post p {
+  color: #e5e6ec;
+  line-height: 1.6;
+}
+@media (max-width: 680px) {
+  .agendaSearch {
+    width: 137px;
+    min-width: 100px;
+  }
+  .agenda .tools {
+    flex: 0 1 auto;
+  }
+  .agenda .tools:has(input[type="date"]) {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .agenda .tools input {
+    font-size: 13px;
+  }
+  .agenda .tools input[type="date"] {
+    width: 145px;
+  }
+  .snippet {
+    font-size: 12px;
+  }
+  .draftrow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .draftrow .tools {
+    margin-left: auto;
+  }
+  .draftrow .draftbtn {
+    min-width: 100%;
+  }
+  .draftrow .btn {
+    min-height: 35px;
+  }
+  .threadform .channel {
+    font-size: 12px;
+  }
+  .threadform .channel svg {
+    width: 16px;
+  }
+  .threadform .summary b {
+    font-size: 14px;
+  }
+  .threadform .summary small {
+    font-size: 11px;
+  }
+  .formats span {
+    display: none;
+  }
+  .formats button,
+  .suggest button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .threadform {
+    gap: 13px;
+  }
+  .composerActions {
+    bottom: 0;
+    margin-bottom: -12px;
+  }
+  .threadpart {
+    gap: 7px;
+    grid-template-columns: 24px 1fr;
+  }
+  .threadpart .btwn {
+    gap: 3px;
+    font-size: 13px;
+  }
+  .threadpart .tools {
+    gap: 0;
+  }
+  .threadpart .bare {
+    width: 28px;
+  }
+  .stepnum {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .threadpart:not(:last-child):before {
+    left: 12px;
+  }
+  .threadpart textarea {
+    font-size: 16px;
+    line-height: 1.4;
+    min-height: 96px;
+  }
+  .batch {
+    padding: 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .batch .link,
+  .batch .btn {
+    font-size: 12px;
+  }
+  .batch .btn {
+    padding: 0 9px;
+  }
+  .picktime .split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .composerActions .btn {
+    padding: 0 10px;
+  }
+}
+.home > section,
+.home > aside,
+.threadpart > div,
+.pinfo,
+.row {
+  min-width: 0;
+}
+.threadform > small,
+.reviewPart p,
+.stack p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 940px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

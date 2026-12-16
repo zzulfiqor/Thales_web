@@ -2,7 +2,7 @@
 
 [Beranda](../README.md) · [PRD](PRD.md) · [Arsitektur](ARCHITECTURE.md) · [Uji penerimaan](DELIVERY.md)
 
-Kontrak internal rancangan v0.1 untuk klien React yang ditulis dalam JavaScript. Semua rute relatif terhadap `/api/v1` dan memerlukan identitas pemilik. Nama properti di bawah hanya berlaku untuk Thales. Adapter memetakan format masing-masing penyedia setelah akses diuji.
+Kontrak internal rancangan v0.2 untuk klien React yang ditulis dalam JavaScript. Prototipe lokal belum memanggil API ini. Pilot memakai satu akun Threads. Semua rute relatif terhadap `/api/v1` dan memerlukan identitas pemilik. Nama properti di bawah hanya berlaku untuk Thales. Adapter memetakan format masing-masing penyedia setelah akses diuji.
 
 ## Konvensi
 
@@ -17,17 +17,19 @@ Kontrak internal rancangan v0.1 untuk klien React yang ditulis dalam JavaScript.
 | --- | --- | --- |
 | GET `/channels` | — | 200 · ID, jenis, nama tujuan, mode, status izin dan waktu pengujian |
 | POST `/channels/{id}/verify` | Akun tujuan yang dikonfigurasi server | 200 · identitas dan kemampuan kirim, tanpa publikasi |
-| POST `/publishing/pause` | `paused`, `reason` | 200 · jeda global. Membuka jeda global mempertahankan jeda individual setiap kanal. |
-| POST `/channels/{id}/pause` | `paused`, `reason` | 200 · keadaan baru dan jumlah jadwal terdampak |
+| POST `/publishing/pause` | `paused`, `reason` | 200 · keadaan antrean Threads dan jumlah jadwal terdampak |
 | GET `/products` | `q`, `category`, `max_price_idr`, `cursor` | 200 · produk beserta rincian skor dan verifikasi |
 | POST `/products` | Satu rekaman seperti baris CSV | 201 · ID dan versi 1 |
 | POST `/imports/preview` | CSV melalui multipart | 200 · ID pratinjau, ringkasan, nomor baris dan galat |
 | POST `/imports/{id}/confirm` | `accepted_rows` | 200 · jumlah baru, diubah, dilewati. Tolak pratinjau yang berubah atau kedaluwarsa. |
 | POST `/products/{id}/verify` | `expected_version`, `price_idr`, `affiliate_url` | 200 · waktu verifikasi. Fakta berubah menaikkan versi dan mencabut persetujuan terdampak. |
-| POST `/drafts` | `product_id`, `channel_ids`, `show_price`, `generator` | 201 · kampanye dan satu draf per tujuan. Pilihan generator `template` atau `ai`. |
-| POST `/drafts/{id}/revisions` | `expected_revision`, `body`, `show_price` | 201 · revisi baru dan pratinjau final. Tolak cabang revisi usang. |
+| POST `/drafts` | `product_id`, `channel_id`, `show_price`, `generator` | 201 · satu draf Threads. Pilihan generator `template` atau `ai`. |
+| POST `/drafts/batch` | `product_ids[]`, `template` | 201 · draf baru dan ID yang dilewati karena sudah memiliki draf. Tidak ada persetujuan otomatis. |
+| GET `/drafts` | `q`, `cursor` | 200 · cari nama produk atau teks, terbaru dahulu |
+| GET `/deliveries/slots` | `product_id`, `from`, `exclude_delivery_id` opsional saat memindah | 200 · hingga tiga waktu kosong tanpa reservasi. Periksa kepemilikan jadwal yang dikecualikan. |
+| POST `/drafts/{id}/revisions` | `expected_revision`, `parts[]`, `show_price` | 201 · revisi baru dan pratinjau final. Tolak cabang revisi usang. |
 | POST `/drafts/{id}/approve` | `revision`, `product_version`, `payload_hash` | 201 · ID persetujuan sesuai pratinjau server |
-| POST `/deliveries` | Satu persetujuan dan waktu | 201 · jadwal per tujuan. Klien menampilkan hasil masing-masing. |
+| POST `/deliveries` | Satu persetujuan dan waktu | 201 · jadwal untuk satu revisi yang disetujui. Validasi ulang ketersediaan slot. |
 | GET `/deliveries` | `from` inklusif, `to` eksklusif, `channel_id`, `state` | 200 · daftar kalender dan riwayat |
 | GET `/deliveries/{id}` | — | 200 · versi, status, percobaan, bukti dan tindakan yang tersedia |
 | POST `/deliveries/{id}/cancel` | `expected_version` | 200 · dibatalkan. Kembalikan 409 jika sedang atau sudah dikirim. |
@@ -39,7 +41,7 @@ Kontrak internal rancangan v0.1 untuk klien React yang ditulis dalam JavaScript.
 ```http
 POST /api/v1/deliveries HTTP/1.1
 Content-Type: application/json
-Idempotency-Key: demo-rak-telegram-01
+Idempotency-Key: demo-rak-threads-01
 
 {
   "approval_id": "apr_7",
@@ -52,7 +54,7 @@ Respons 201 untuk 19.30 WIB pada 17 Desember 2026, dengan jam uji sebelum jadwal
 ```json
 {
   "id": "dlv_19",
-  "channel_id": "chn_tg_1",
+  "channel_id": "chn_threads_1",
   "approval_id": "apr_7",
   "state": "scheduled",
   "version": 1,
@@ -93,11 +95,11 @@ Gunakan ID primer pada tiap tabel, foreign key untuk relasi, dan kolom waktu aud
 | Tabel | Kolom dan batas penting |
 | --- | --- |
 | `settings` | `owner_id, publishing_paused, updated_at`. Satu baris pengaturan pilot. |
-| `channels` | `platform, destination_id, mode, paused, permission_state, verified_at`. Unik per platform, tujuan, dan mode. |
+| `channels` | `platform, destination_id, mode, permission_state, verified_at`. Unik per platform, tujuan, dan mode. |
 | `products` | `source, source_key, version, title, category, price_idr, affiliate_url, rating, sold, commission_bps, verified_at`. Unik per sumber dan kunci. |
 | `imports` | `owner_id, digest, preview, expires_at, confirmed_at`. Bersihkan pratinjau kedaluwarsa. |
 | `drafts` | `campaign_id, product_id, channel_id, current_revision, selected_at`. Tujuan tetap selama umur draf. |
-| `revisions` | `draft_id, revision, product_version, product_snapshot, final_text, payload_hash`. Unik per draf dan revisi. Isi tidak bisa ditimpa. |
+| `revisions` | `draft_id, revision, product_version, product_snapshot, parts_json, final_text, payload_hash`. Unik per draf dan revisi. Isi tidak bisa ditimpa. |
 | `approvals` | `revision_id, actor_id, approved_at, revoked_at, payload_hash`. Maksimal satu persetujuan aktif per revisi. |
 | `deliveries` | `approval_id, channel_id, state, version, scheduled_at, next_attempt_at, lease_token, lease_until, external_id, sent_at`. Unik per persetujuan. Indeks `(state, next_attempt_at)` dan `(channel_id, scheduled_at)`. |
 | `attempts` | `delivery_id, sequence, started_at, ended_at, provider_stage, container_id, error_code, outcome`. Unik per pekerjaan dan nomor percobaan. |

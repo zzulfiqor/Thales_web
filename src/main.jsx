@@ -6,7 +6,7 @@ import {
   PenLine,
   CalendarDays,
   History,
-  Link2,
+  Files,
   Bell,
   ChevronDown,
   ArrowRight,
@@ -23,25 +23,40 @@ import "@fontsource/instrument-serif/latin.css";
 import "@fontsource/instrument-serif/latin-italic.css";
 import "./style.css";
 import logo from "../docs/assets/thales-logo-dark.png";
-import { seed, money, commission, channels, score, fmt } from "./data";
+import {
+  seed,
+  money,
+  commission,
+  storage,
+  loadWorkspace,
+  batchDrafts,
+  makeDraft,
+  score,
+  fmt,
+} from "./data";
 import { Modal, Pic, Channel, Agenda, Calendar, Carousel } from "./ui";
-import { Detail, Composer, Catalog, Add } from "./studio";
+import { Detail, Composer, Catalog, Add, Drafts } from "./studio";
 const links = [
   ["hari-ini", "Hari ini", LayoutGrid],
   ["produk", "Produk", Package],
-  ["studio", "Studio", PenLine],
+  ["draf", "Draf", Files],
   ["kalender", "Kalender", CalendarDays],
   ["riwayat", "Riwayat", History],
-  ["koneksi", "Koneksi", Link2],
 ];
-const storage = "thales:demo-v1";
+
 function getPage() {
-  return links.find((l) => l[0] === location.hash.slice(1)) || links[0];
+  return (
+    links.find(
+      (l) =>
+        l[0] ===
+        (location.hash === "#studio" ? "draf" : location.hash.slice(1)),
+    ) || links[0]
+  );
 }
 function App() {
   const [data, set] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(storage)) || seed();
+      return loadWorkspace(localStorage);
     } catch {
       return seed();
     }
@@ -51,10 +66,12 @@ function App() {
     [msg, toast] = useState(""),
     timer = useRef(),
     [mobile, menu] = useState(false);
+  const [day, setDay] = useState(data.day);
   const [local, allow] = useState(true);
   useEffect(() => {
     try {
       localStorage.setItem(storage, JSON.stringify(data));
+      allow(true);
     } catch {
       allow(false);
     }
@@ -88,15 +105,65 @@ function App() {
         item,
         title: item.state === 0 ? "Periksa unggahan" : "Detail unggahan",
       });
-  function create(p = null, day = data.day, initial = null) {
-    open({
-      type: p ? "edit" : "select",
-      title: p ? "Studio konten" : "Pilih produk",
-      day,
-      p,
-      initial,
-    });
+  function create(p = null, date = data.day, initial = null) {
+    if (!p) {
+      open({ type: "select", title: "Pilih produk", day: date });
+      return;
+    }
+    const draft = initial || makeDraft(data, p, date);
+    open({ type: "edit", title: "Tulis thread", p, draft });
   }
+  function keep(draft) {
+    set((prev) => ({
+      ...prev,
+      drafts: [draft, ...prev.drafts.filter((d) => d.id !== draft.id)],
+    }));
+  }
+  function batch(items) {
+    const drafts = batchDrafts(data, items);
+    set({ ...data, drafts: [...drafts, ...data.drafts] });
+    go("draf");
+    notify(
+      drafts.length +
+        " draf dibuat" +
+        (drafts.length !== items.length
+          ? " · " + (items.length - drafts.length) + " sudah ada"
+          : ""),
+    );
+  }
+  function flip() {
+    set({ ...data, paused: !data.paused });
+    close();
+    notify(data.paused ? "Jadwal kembali aktif" : "Pengiriman dijeda");
+  }
+  useEffect(() => {
+    const onKey = (e) => {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.repeat ||
+        modal ||
+        e.target.matches("input,textarea,select,[contenteditable]")
+      )
+        return;
+      if (e.key === "Escape") menu(false);
+      if (e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        menu(false);
+        create(null, page === "kalender" ? day : data.day);
+      }
+      if (e.key === "/") {
+        const el = document.querySelector(".search input");
+        if (el) {
+          e.preventDefault();
+          el.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modal, data, page, day]);
   const toggle = (p) => {
     const has = data.saved.includes(p.id);
     set({
@@ -116,7 +183,7 @@ function App() {
   const catalog = { data, toggle, product, add };
   const pending = data.posts.filter((i) => i.state === 0);
   const today = data.posts.filter((i) => i.day === data.day),
-    upcoming = today.filter((i) => i.state === 1 && !data.paused[i.ch]);
+    upcoming = today.filter((i) => i.state === 1 && !data.paused);
   const greet =
     data.now < "11:00"
       ? "pagi"
@@ -129,15 +196,29 @@ function App() {
     .filter((p) => p.rating)
     .sort((a, b) => score(b) - score(a))
     .slice(0, 5);
-  const draft = data.draft,
-    dp = draft && data.products.find((p) => p.id === draft.pid);
+  const latest = data.drafts[0];
+  function resume(d) {
+    create(
+      data.products.find((p) => p.id === d.pid),
+      d.day,
+      d,
+    );
+  }
+  function duplicate(d) {
+    const copy = makeDraft(
+      data,
+      data.products.find((p) => p.id === d.pid),
+      data.day,
+      [...d.parts],
+    );
+    keep(copy);
+    resume(copy);
+  }
   function advance() {
     const active = data.posts
       .filter(
         (i) =>
-          i.state === 1 &&
-          !data.paused[i.ch] &&
-          i.day + i.time > data.day + data.now,
+          i.state === 1 && !data.paused && i.day + i.time > data.day + data.now,
       )
       .sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
     if (!active.length) {
@@ -160,38 +241,30 @@ function App() {
     return day;
   }
   function schedule(d) {
-    const posts = d.targets.map((ch) => ({
-      id: Date.now() + ch,
-      ch,
-      day: d.day,
-      time: d.time,
-      state: 1,
-      text: d.texts[ch],
-      pid: d.pid,
-    }));
+    const post = { ...d, state: 1, ref: "" };
     set({
       ...data,
-      posts: [...data.posts, ...posts],
-      draft: draft?.pid === d.pid ? null : draft,
+      posts: [...data.posts, post],
+      drafts: data.drafts.filter((v) => v.id !== d.id),
     });
-    close();
+    setDay(d.day);
+    go("kalender");
     notify(
-      "Dijadwalkan untuk " +
+      "Terjadwal · " +
         fmt(d.day, { day: "numeric", month: "short" }) +
-        ", " +
+        " pukul " +
         d.time +
         " WIB",
     );
-    if (d.day === data.day) go("hari-ini");
-    else {
-      open({ type: "result", title: "Konten terjadwal", items: posts });
-    }
   }
   const openInfo = () => open({ type: "info", title: "Ruang simulasi" });
   const cta = (
-    <button className="btn primary" onClick={() => create()}>
+    <button
+      className="btn primary"
+      onClick={() => create(null, page === "kalender" ? day : data.day)}
+    >
       <Plus />
-      Buat konten
+      Tulis thread
     </button>
   );
   const pageAction =
@@ -200,12 +273,7 @@ function App() {
         <Plus />
         Tambah produk
       </button>
-    ) : page === "studio" ? (
-      <button className="btn" onClick={add}>
-        <Plus />
-        Tambah produk
-      </button>
-    ) : page === "koneksi" ? null : (
+    ) : (
       cta
     );
   const nav = links.map(([id, name, Icon]) => (
@@ -217,6 +285,9 @@ function App() {
     >
       <Icon size={17} />
       {name}
+      {id === "draf" && data.drafts.length > 0 && (
+        <span className="draftcount">{data.drafts.length}</span>
+      )}
     </a>
   ));
   const p = modal?.p;
@@ -239,7 +310,7 @@ function App() {
           <div className="tools account">
             <button className="sim" onClick={openInfo}>
               <span />
-              Simulasi
+              {data.paused ? "Dijeda" : "Simulasi"}
             </button>
             <button
               className="bell square"
@@ -273,6 +344,15 @@ function App() {
           ulang.
         </p>
       )}
+      {data.paused && (
+        <div className="container pausebar">
+          Jadwal Threads dijeda.
+          <button className="link" onClick={flip}>
+            <Play size={15} />
+            Aktifkan
+          </button>
+        </div>
+      )}
       {page === "hari-ini" ? (
         <>
           <div className="hero">
@@ -300,10 +380,17 @@ function App() {
               </p>
               <div className="tools">
                 {cta}
-                <button className="btn subtle" onClick={add}>
-                  <Package />
-                  Tambah produk
-                </button>
+                {latest ? (
+                  <button className="btn subtle" onClick={() => resume(latest)}>
+                    <PenLine />
+                    Lanjutkan draf
+                  </button>
+                ) : (
+                  <button className="btn subtle" onClick={add}>
+                    <Package />
+                    Tambah produk
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -321,62 +408,19 @@ function App() {
             <h1>{label}</h1>
             {pageAction}
           </header>
-          {page === "produk" && <Catalog {...catalog} />}
-          {page === "studio" && (
-            <>
-              {draft && (
-                <div className="summary draft">
-                  <Pic p={dp} />
-                  <div>
-                    <small>Draf terakhir</small>
-                    <b>{dp.name}</b>
-                  </div>
-                  <button
-                    className="link"
-                    onClick={() => create(dp, draft.day, draft)}
-                  >
-                    Lanjutkan <ArrowRight size={16} />
-                  </button>
-                </div>
-              )}
-              <h2 className="choose">Pilih produk untuk mulai menulis</h2>
-              <Catalog {...catalog} select={(p) => create(p)} />
-            </>
+          {page === "produk" && <Catalog {...catalog} batch={batch} />}
+          {page === "draf" && (
+            <Drafts
+              {...{ data, resume, duplicate, create }}
+              remove={(d) =>
+                open({ type: "discard", title: "Hapus draf?", draft: d })
+              }
+            />
           )}
           {page === "kalender" && (
-            <Calendar {...{ data, detail, create, advance }} />
+            <Calendar {...{ data, detail, create, advance, day, setDay }} />
           )}
           {page === "riwayat" && <Agenda {...{ data, go, detail }} history />}
-          {page === "koneksi" && (
-            <section>
-              <p>
-                Atur pengiriman simulasi untuk Ruang Kos. Akun asli tidak
-                terhubung.
-              </p>
-              {channels.map((n, i) => (
-                <div className="connection" key={n}>
-                  <Channel ch={i} />
-                  <span>{data.paused[i] ? "Dijeda" : "Aktif"}</span>
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      const paused = [...data.paused];
-                      paused[i] = !paused[i];
-                      set({ ...data, paused });
-                      notify(n + (paused[i] ? " dijeda" : " diaktifkan"));
-                    }}
-                  >
-                    {data.paused[i] ? <Play /> : <Pause />}
-                    {data.paused[i] ? "Aktifkan" : "Jeda"}
-                  </button>
-                </div>
-              ))}
-              <div className="notice">
-                Jadwal yang terlewat saat dijeda perlu diatur ulang. Buka
-                Kalender untuk memperbarui waktunya.
-              </div>
-            </section>
-          )}
         </main>
       )}
       {msg && (
@@ -401,27 +445,50 @@ function App() {
             />
           )}
           {modal.type === "detail" && (
-            <Detail item={modal.item} {...{ data, update }} />
+            <Detail item={modal.item} {...{ data, update, duplicate }} />
           )}
           {modal.type === "select" && (
             <Catalog {...catalog} select={(p) => create(p, modal.day)} />
           )}
           {modal.type === "edit" && (
             <Composer
-              {...{
-                data,
-                p,
-                day: modal.day,
-                initial: modal.initial,
-                submit: schedule,
-                back: () => create(null, modal.day),
-              }}
-              save={(draft) => {
-                set({ ...data, draft });
-                close();
-                notify("Draf terakhir tersimpan di Studio");
-              }}
+              data={data}
+              p={p}
+              initial={modal.draft}
+              onSave={keep}
+              onDone={() => go("draf")}
+              submit={schedule}
+              local={local}
             />
+          )}
+          {modal.type === "discard" && (
+            <div className="stack">
+              <p>
+                {data.products.find((p) => p.id === modal.draft.pid)?.name} ·{" "}
+                {modal.draft.parts.length} bagian. Jadwal yang sudah dibuat
+                tidak akan berubah.
+              </p>
+              <div className="actions">
+                <button className="btn" onClick={close}>
+                  Kembali
+                </button>
+                <button
+                  className="btn danger"
+                  onClick={() => {
+                    set({
+                      ...data,
+                      drafts: data.drafts.filter(
+                        (d) => d.id !== modal.draft.id,
+                      ),
+                    });
+                    close();
+                    notify("Draf dihapus");
+                  }}
+                >
+                  Hapus draf
+                </button>
+              </div>
+            </div>
           )}
           {modal.type === "product" && (
             <div className="stack">
@@ -459,7 +526,7 @@ function App() {
                 </button>
                 <button className="btn primary" onClick={() => create(p)}>
                   <PenLine />
-                  Buat konten
+                  Tulis thread
                 </button>
               </div>
             </div>
@@ -491,7 +558,16 @@ function App() {
           )}
           {modal.type === "info" && (
             <div className="stack">
-              <h3>Arka · Ruang Kos</h3>
+              <div className="btwn">
+                <Channel />
+                <button className="btn" onClick={flip}>
+                  {data.paused ? <Play /> : <Pause />}
+                  {data.paused ? "Aktifkan" : "Jeda jadwal"}
+                </button>
+              </div>
+              <small>
+                Pintasan keyboard · N untuk menulis, / untuk pencarian.
+              </small>
               <p>
                 Ini ruang latihan dengan tanggal dan waktu simulasi. Perubahan
                 hanya disimpan di browser ini. Tidak ada kiriman atau komisi
@@ -530,6 +606,7 @@ function App() {
                   className="btn primary"
                   onClick={() => {
                     set(seed());
+                    setDay(seed().day);
                     go("hari-ini");
                     notify("Simulasi direset");
                   }}
@@ -537,19 +614,6 @@ function App() {
                   Reset simulasi
                 </button>
               </div>
-            </div>
-          )}
-          {modal.type === "result" && (
-            <div className="stack">
-              <p>
-                {fmt(modal.items[0].day)} pukul {modal.items[0].time} WIB
-              </p>
-              {modal.items.map((i) => (
-                <Channel key={i.ch} ch={i.ch} />
-              ))}
-              <button className="btn primary" onClick={() => go("kalender")}>
-                Lihat kalender
-              </button>
             </div>
           )}
         </Modal>
