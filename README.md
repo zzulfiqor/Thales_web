@@ -21,6 +21,12 @@ Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk satu aku
 
 **Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Penulisan memakai templat lokal. Login Threads opsional hanya untuk profil. Publikasi, jadwal, dan data Shopee tetap berupa simulasi. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
 
+### [Kalender konten](https://thales-web.vercel.app/#kalender)
+
+Pilih **Bulan** untuk melihat tanggal yang terisi atau **Minggu** untuk membandingkan jumlah thread tiap hari. Pilih tanggal untuk melihat agenda dan sisa kapasitas. Klik salah satu **Jam kosong** lalu pilih produk. Editor akan memakai tanggal dan jam itu, lalu memeriksa jeda untuk produk tersebut.
+
+![Kalender bulanan Thales dan agenda harian dengan penanda waktu simulasi](docs/assets/kalender.png)
+
 ### [Akun Threads](https://thales-web.vercel.app/#akun-threads)
 
 Buka avatar di kanan atas, atau pilih **Akun Threads** di menu ponsel.

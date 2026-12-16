@@ -20,6 +20,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/latin.css";
 import "@fontsource/instrument-serif/latin-italic.css";
 import "./style.css";
+import { Calendar } from "./Calendar";
 import { AccountPage } from "./AccountPage";
 import { activeHandle } from "./account";
 import "./account.css";
@@ -36,7 +37,7 @@ import {
   score,
   fmt,
 } from "./data";
-import { Modal, Pic, Channel, Agenda, Calendar, Carousel } from "./ui";
+import { Modal, Pic, Channel, Agenda, Carousel } from "./ui";
 import { Detail, Composer, Catalog, Add, Drafts } from "./studio";
 const links = [
   ["hari-ini", "Hari ini", LayoutGrid],
@@ -109,12 +110,18 @@ function App() {
         item,
         title: item.state === 0 ? "Periksa unggahan" : "Detail unggahan",
       });
-  function create(p = null, date = data.day, initial = null) {
+  function create(p = null, date = data.day, initial = null, time) {
     if (!p) {
-      open({ type: "select", title: "Pilih produk", day: date });
+      open({
+        type: "select",
+        title: time ? "Pilih produk · " + time + " WIB" : "Pilih produk",
+        day: date,
+        time,
+      });
       return;
     }
     const draft = initial || makeDraft(data, p, date);
+    if (time && !initial) Object.assign(draft, { day: date, time });
     open({ type: "edit", title: "Tulis thread", p, draft });
   }
   function keep(draft) {
@@ -244,7 +251,7 @@ function App() {
       ),
     });
     notify(ids.length + " unggahan terkirim dalam simulasi");
-    return day;
+    setDay(day);
   }
   function schedule(d) {
     const post = { ...d, state: 1, ref: "", handle: activeHandle(data) };
@@ -438,6 +445,8 @@ function App() {
             />
           </main>
         </>
+      ) : page === "kalender" ? (
+        <Calendar {...{ data, detail, create, advance, day, setDay, cta }} />
       ) : page === "akun-threads" ? (
         <AccountPage
           data={data}
@@ -461,9 +470,6 @@ function App() {
                 open({ type: "discard", title: "Hapus draf?", draft: d })
               }
             />
-          )}
-          {page === "kalender" && (
-            <Calendar {...{ data, detail, create, advance, day, setDay }} />
           )}
           {page === "riwayat" && <Agenda {...{ data, go, detail }} history />}
         </main>
@@ -493,7 +499,10 @@ function App() {
             <Detail item={modal.item} {...{ data, update, duplicate }} />
           )}
           {modal.type === "select" && (
-            <Catalog {...catalog} select={(p) => create(p, modal.day)} />
+            <Catalog
+              {...catalog}
+              select={(p) => create(p, modal.day, null, modal.time)}
+            />
           )}
           {modal.type === "edit" && (
             <Composer

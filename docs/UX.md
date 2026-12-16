@@ -16,6 +16,14 @@ Prototipe ini melayani satu kreator dan satu akun Threads. Evaluasi dilakukan de
 | Bentrok waktu baru terlihat di akhir. | Tiga pilihan waktu tersedia di editor. Pengguna bisa mengatur waktu sendiri dan melihat alasan penolakan sebelum menyetujui. |
 | Cuplikan panjang melebarkan halaman ponsel. | Baris memendek dengan elipsis. Buka detail untuk teks lengkap. Aksi tinjau dan simpan tetap terjangkau saat menggulir editor. |
 
+## Kalender konten
+
+- Tampilan **Bulan** dimulai pada Senin dan menampilkan minggu secara utuh. Foto menandai produk yang punya jadwal atau riwayat. Angka tambahan menunjukkan jumlah thread yang tidak muat di dalam tanggal.
+- Tampilan **Minggu** mempertahankan tanggal terpilih dan menampilkan jumlah thread per hari. Panah di samping **Hari ini** mengikuti tampilan aktif. Di keyboard, gunakan tombol arah untuk memilih hari serta Page Up dan Page Down untuk mengganti periode.
+- Agenda menampilkan waktu WIB, cuplikan tulisan, dan status. Klik baris untuk meninjau, memindahkan, atau membatalkan sesuai statusnya. Garis **Sekarang** mengikuti jam simulasi. Penghitung harian mengabaikan jadwal yang dibatalkan.
+- **Jam kosong** menawarkan hingga tiga pilihan waktu dari daftar jam yang tersedia. Saat hanya tersisa satu slot, pilih salah satu jam. Slot terpakai setelah persetujuan. Pemeriksaan jeda 24 jam dilakukan setelah produk dipilih. Hari yang sudah lewat atau penuh tidak memiliki pintasan waktu.
+- **Jalankan jadwal berikutnya** mengikuti antrean seluruh kalender. Tanggal terpilih berpindah ke hari yang baru diproses.
+
 ## Agenda dan notifikasi
 
 Beranda memakai ilustrasi Miletus di atas agenda berwarna kertas. Jam pada agenda diurutkan dari pagi ke malam. Penanda **Sekarang** mengikuti waktu simulasi dan disembunyikan saat pengguna mencari atau memfilter isi agenda. Tombol pada sapaan membuka langsung thread yang perlu dicek atau jadwal berikutnya. Nama sapaan, nama pengguna dan templat awal tersedia di [Akun Threads](THREADS.md) lewat avatar atau menu ponsel.

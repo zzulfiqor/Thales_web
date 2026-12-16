@@ -803,46 +803,11 @@ textarea::placeholder {
 .choose {
   margin-bottom: 20px;
 }
-.week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 9px;
-  margin: 25px 0 38px;
-}
-.week button {
-  font-size: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  text-align: center;
-  padding: 15px 0;
-  background: #fffdf7;
-  color: var(--muted);
-}
-.week button:hover,
-.week button[aria-pressed="true"],
 .btn[aria-pressed="true"],
 .option[aria-pressed="true"] {
   color: var(--gold);
   border-color: #a78147;
   background: #faebd3;
-}
-.week b {
-  display: block;
-  font-size: 26px;
-  font-weight: 500;
-}
-.week button div {
-  height: 7px;
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  margin-top: 5px;
-}
-.week i {
-  width: 5px;
-  height: 5px;
-  background: var(--gold);
-  border-radius: 50%;
 }
 .notice,
 .connection {
@@ -1391,23 +1356,8 @@ details p {
   .prod span.gold {
     margin-top: 6px;
   }
-  .week {
-    gap: 4px;
-  }
-  .week button {
-    font-size: 12px;
-    padding: 9px 0;
-    border-radius: 9px;
-  }
-  .week b {
-    font-size: 20px;
-  }
   .page .agenda header {
     flex-wrap: wrap;
-  }
-  .week i {
-    height: 4px;
-    width: 4px;
   }
   .inside {
     padding: 18px;

@@ -223,13 +223,15 @@ export const renderParts = (p, parts) =>
     i === parts.length - 1 ? finalText(p, text) : text.trim(),
   );
 export const lengthOf = (text) => Array.from(text).length;
+export const dayLimit = 5;
 export function conflict(data, slot, ignoreId) {
   const { pid, day, time } = slot;
   if (!day || !time || day + time <= data.day + data.now)
     return "Pilih waktu setelah jam simulasi.";
   const active = data.posts.filter((i) => i.id !== ignoreId && i.state !== 3);
   const today = active.filter((i) => i.day === day);
-  if (today.length >= 5) return "Jadwal hari ini penuh (5 thread).";
+  if (today.length >= dayLimit)
+    return "Jadwal hari ini penuh (" + dayLimit + " thread).";
   if (today.some((i) => i.time === time)) return "Jam ini sudah terisi.";
   const near = active.find(
     (i) =>

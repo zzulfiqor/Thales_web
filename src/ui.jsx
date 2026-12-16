@@ -16,7 +16,7 @@ import {
   PenLine,
   PauseCircle,
 } from "lucide-react";
-import { fmt, offset, money, score, commission, status } from "./data";
+import { fmt, money, score, commission, status } from "./data";
 
 import { postHandle, activeHandle } from "./account";
 export function ThreadsIcon() {
@@ -338,84 +338,6 @@ export function Agenda({ data, detail, go, history = false }) {
           Lihat kalender <ArrowRight size={16} />
         </button>
       )}
-    </section>
-  );
-}
-export function Calendar({ data, detail, create, advance, day, setDay }) {
-  const rows = data.posts
-    .filter((i) => i.day === day && i.state !== 3)
-    .sort((a, b) => a.time.localeCompare(b.time));
-  const first = offset(day, -((new Date(day + "T12:00Z").getUTCDay() + 6) % 7));
-  return (
-    <section>
-      <header className="wrap">
-        <h2>{fmt(day, { month: "long", year: "numeric" })}</h2>
-        <div className="tools">
-          <button
-            className="square"
-            aria-label="Minggu sebelumnya"
-            onClick={() => setDay(offset(day, -7))}
-          >
-            <ChevronLeft />
-          </button>
-          <button className="btn" onClick={() => setDay(data.day)}>
-            Hari ini
-          </button>
-          <button
-            aria-label="Minggu berikutnya"
-            className="square"
-            onClick={() => setDay(offset(day, 7))}
-          >
-            <ChevronRight />
-          </button>
-        </div>
-      </header>
-      <div className="week">
-        {Array.from({ length: 7 }, (_, i) => {
-          const d = offset(first, i),
-            num = data.posts.filter((x) => x.day === d && x.state !== 3).length;
-          return (
-            <button key={d} aria-pressed={day === d} onClick={() => setDay(d)}>
-              {fmt(d, { weekday: "short" })}
-              <b>{+d.slice(-2)}</b>
-              <div>
-                {Array.from({ length: Math.min(5, num) }, (_, k) => (
-                  <i key={k} />
-                ))}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-      <header className="wrap">
-        <h3>{fmt(day)}</h3>
-        {day >= data.day && (
-          <button className="link" onClick={() => create(null, day)}>
-            + Tulis thread
-          </button>
-        )}
-      </header>
-      {rows.length ? (
-        <List {...{ rows, data, detail }} />
-      ) : (
-        <Empty text="Belum ada agenda pada hari ini." />
-      )}
-      <div className="notice wrap">
-        <span>
-          Jam simulasi · {fmt(data.day, { day: "numeric", month: "short" })},{" "}
-          {data.now} WIB
-        </span>
-        <button
-          className="link"
-          disabled={data.paused}
-          onClick={() => {
-            const d = advance();
-            if (d) setDay(d);
-          }}
-        >
-          Jalankan jadwal berikutnya <ArrowRight size={17} />
-        </button>
-      </div>
     </section>
   );
 }
