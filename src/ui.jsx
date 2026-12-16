@@ -18,21 +18,27 @@ import {
 } from "lucide-react";
 import { fmt, offset, money, score, commission, status } from "./data";
 
-export function Channel() {
+import { postHandle, activeHandle } from "./account";
+export function ThreadsIcon() {
   return (
-    <span className="channel ch0">
-      <svg
-        viewBox="0 0 24 24"
-        width="19"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M21 9C19.6 3 16.4 2 12 2 5 2 3.5 7.2 3.5 12s1.9 10 8.5 10c11.4 0 11.8-11.2 1.2-11.2-6.4 0-6.4 6.5-1.3 6.5 5.6 0 6-10.6-.1-10.6-1.7 0-2.9.6-3.7 1.9" />
-      </svg>
-      @ruangkos
+    <svg
+      viewBox="0 0 24 24"
+      width="19"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M21 9C19.6 3 16.4 2 12 2 5 2 3.5 7.2 3.5 12s1.9 10 8.5 10c11.4 0 11.8-11.2 1.2-11.2-6.4 0-6.4 6.5-1.3 6.5 5.6 0 6-10.6-.1-10.6-1.7 0-2.9.6-3.7 1.9" />
+    </svg>
+  );
+}
+export function Channel({ handle }) {
+  return (
+    <span className="channel ch0" title={"@" + handle}>
+      <ThreadsIcon />
+      <span>@{handle}</span>
     </span>
   );
 }
@@ -221,6 +227,9 @@ export function List({ data, rows, detail, dates = false, timeline = false }) {
               <span className="pinfo">
                 <b>{p.name}</b>
                 <small className="snippet">
+                  {postHandle(item) !== activeHandle(data) && (
+                    <span>@{postHandle(item)} · </span>
+                  )}
                   {item.parts.length > 1 && (
                     <span>{item.parts.length} bagian · </span>
                   )}

@@ -18,7 +18,7 @@ Prototipe ini melayani satu kreator dan satu akun Threads. Evaluasi dilakukan de
 
 ## Agenda dan notifikasi
 
-Beranda memakai ilustrasi Miletus di atas agenda berwarna kertas. Jam pada agenda diurutkan dari pagi ke malam. Penanda **Sekarang** mengikuti waktu simulasi dan disembunyikan saat pengguna mencari atau memfilter isi agenda. Tombol pada sapaan membuka langsung thread yang perlu dicek atau jadwal berikutnya. Nama sapaan dapat diganti lewat profil.
+Beranda memakai ilustrasi Miletus di atas agenda berwarna kertas. Jam pada agenda diurutkan dari pagi ke malam. Penanda **Sekarang** mengikuti waktu simulasi dan disembunyikan saat pengguna mencari atau memfilter isi agenda. Tombol pada sapaan membuka langsung thread yang perlu dicek atau jadwal berikutnya. Nama sapaan, nama pengguna dan templat awal tersedia di [Akun Threads](THREADS.md) lewat avatar atau menu ponsel.
 
 Panel notifikasi menempel di bawah lonceng pada navbar yang tetap terlihat saat halaman digulir. Pengguna bisa membaca pemberitahuan sambil melihat agenda. Panel mengutamakan thread yang memerlukan pengecekan, lalu menampilkan hasil terkirim dari yang terbaru. Daftar bisa digulir terpisah.
 

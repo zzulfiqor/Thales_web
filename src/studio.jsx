@@ -1,3 +1,4 @@
+import { activeHandle, postHandle } from "./account";
 import React, { useState, useRef } from "react";
 import {
   ArrowRight,
@@ -485,7 +486,7 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
             {money(p.price)} · Komisi {p.fee}%
           </small>
         </div>
-        <Channel />
+        <Channel handle={activeHandle(data)} />
       </div>
       {!preview ? (
         <>
@@ -733,7 +734,7 @@ export function Detail({ item, data, update, duplicate }) {
       </div>
       <div className="post">
         <div className="btwn">
-          <Channel />
+          <Channel handle={postHandle(item)} />
           <Badge {...{ item, paused: data.paused }} />
         </div>
         <Preview p={p} parts={item.parts} />

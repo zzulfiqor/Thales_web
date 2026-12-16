@@ -19,12 +19,20 @@ Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk satu aku
 3. Pilih waktu kosong, klik **Tinjau thread**, cek bagian terakhir, lalu pilih **Setujui & jadwalkan**.
 4. Di **Kalender**, klik **Jalankan jadwal berikutnya**. Jam simulasi maju ke unggahan terdekat. Buka **Riwayat** untuk memeriksa hasilnya.
 
-**Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Aplikasi memakai templat lokal dan belum terhubung ke Threads atau Shopee. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
+**Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Penulisan memakai templat lokal. Login Threads opsional hanya untuk profil. Publikasi, jadwal, dan data Shopee tetap berupa simulasi. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
+
+### [Akun Threads](https://thales-web.vercel.app/#akun-threads)
+
+Buka avatar di kanan atas, atau pilih **Akun Threads** di menu ponsel.
+
+- Masukkan nama sapaan dan nama pengguna Threads. Bisa juga tempel tautan profil. Pratinjau berubah saat kamu mengetik.
+- Pilih templat awal untuk draf baru dan klik **Simpan perubahan**. Draf yang sedang dikerjakan mempertahankan teksnya. Jadwal yang sudah disetujui dan riwayat mempertahankan akun semula.
+- Mengetik nama pengguna hanya mengatur pratinjau. Untuk memuat nama pengguna melalui Meta, lihat [konfigurasi login](docs/THREADS.md). Aplikasi tidak meminta kata sandi lewat formulir.
 
 ### Yang sudah bisa dicoba
 
 - Buka lonceng di navbar untuk memeriksa notifikasi. Klik judul untuk membuka detail, atau tandai semuanya sebagai dibaca. Thread yang perlu dicek tetap menunggu konfirmasi.
-- Ubah **Nama sapaan** lewat ikon profil. Di **Hari ini**, garis **Sekarang** memisahkan aktivitas yang sudah lewat dari jadwal berikutnya.
+- Di **Hari ini**, garis **Sekarang** memisahkan aktivitas yang sudah lewat dari jadwal berikutnya.
 - Cari isi thread dari agenda atau daftar draf. Tekan `/` untuk mencari atau `N` untuk mulai menulis.
 - Buat draf sekaligus dari pilihan produk. Produk yang sudah memiliki draf dilewati. Setiap draf baru dalam satu pilihan mendapat usulan waktu berbeda selama tersedia.
 - Gunakan templat Singkat, Pertanyaan, atau Seri. Tambahkan balasan, ubah urutannya, urungkan pergantian templat, atau salin teks final per bagian.

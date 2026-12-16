@@ -274,7 +274,12 @@ export function makeDraft(data, p, day, parts) {
   return {
     id: crypto.randomUUID(),
     pid: p.id,
-    parts: parts || templates(p)[0].slice(1),
+    parts:
+      parts ||
+      (
+        templates(p).find(([label]) => label === data.threads?.format) ||
+        templates(p)[0]
+      ).slice(1),
     ...(slots(data, p.id, day)[0] || { day, time: "" }),
   };
 }

@@ -7,7 +7,7 @@ import {
   CalendarDays,
   History,
   Files,
-  ChevronDown,
+  Settings2,
   Plus,
   Sun,
   RotateCcw,
@@ -20,6 +20,9 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/latin.css";
 import "@fontsource/instrument-serif/latin-italic.css";
 import "./style.css";
+import { AccountPage } from "./AccountPage";
+import { activeHandle } from "./account";
+import "./account.css";
 import Notifications from "./Notifications";
 import logo from "../docs/assets/thales-logo-dark.png";
 import {
@@ -44,6 +47,8 @@ const links = [
 ];
 
 function getPage() {
+  if (location.hash.split("?")[0] === "#akun-threads")
+    return ["akun-threads", "Akun Threads"];
   return (
     links.find(
       (l) =>
@@ -242,7 +247,7 @@ function App() {
     return day;
   }
   function schedule(d) {
-    const post = { ...d, state: 1, ref: "" };
+    const post = { ...d, state: 1, ref: "", handle: activeHandle(data) };
     set({
       ...data,
       posts: [...data.posts, post],
@@ -312,7 +317,18 @@ function App() {
           <a href="#hari-ini" onClick={() => menu(false)} className="brand">
             <img src={logo} alt="Thales" />
           </a>
-          <nav className={mobile ? "show" : ""}>{nav}</nav>
+          <nav className={mobile ? "show" : ""}>
+            {nav}
+            <a
+              className="mobileAccount"
+              href="#akun-threads"
+              aria-current={page === "akun-threads" ? "page" : undefined}
+              onClick={() => menu(false)}
+            >
+              <Settings2 size={17} />
+              Akun Threads
+            </a>
+          </nav>
           <div className="tools account">
             <button className="sim" onClick={openInfo}>
               <span />
@@ -326,16 +342,19 @@ function App() {
               }
               history={() => go("riwayat")}
             />
-            <button
+            <a
               className="profile"
-              aria-label="Profil dan pengaturan simulasi"
-              onClick={openInfo}
+              aria-label="Akun Threads"
+              title="Akun Threads"
+              href="#akun-threads"
+              aria-current={page === "akun-threads" ? "page" : undefined}
+              onClick={() => menu(false)}
             >
               <span>
                 {Array.from(name).slice(0, 2).join("").toLocaleUpperCase("id")}
               </span>
-              <ChevronDown size={14} />
-            </button>
+              <Settings2 size={17} />
+            </a>
           </div>
         </div>
       </div>
@@ -419,6 +438,15 @@ function App() {
             />
           </main>
         </>
+      ) : page === "akun-threads" ? (
+        <AccountPage
+          data={data}
+          local={local}
+          onSave={(updated) => {
+            set(updated);
+            notify("Pengaturan akun disimpan");
+          }}
+        />
       ) : (
         <main className="container page">
           <header className="pageTitle">
@@ -551,40 +579,16 @@ function App() {
           {modal.type === "info" && (
             <div className="stack">
               <div className="btwn">
-                <Channel />
+                <Channel handle={activeHandle(data)} />
                 <button className="btn" onClick={flip}>
                   {data.paused ? <Play /> : <Pause />}
                   {data.paused ? "Aktifkan" : "Jeda jadwal"}
                 </button>
               </div>
-              <form
-                className="nickname"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const value = new FormData(e.currentTarget)
-                    .get("nickname")
-                    .trim();
-                  if (value) {
-                    set({ ...data, name: value });
-                    close();
-                    notify("Nama sapaan diperbarui");
-                  }
-                }}
-              >
-                <label>
-                  Nama sapaan
-                  <input
-                    name="nickname"
-                    required
-                    pattern=".*\S.*"
-                    maxLength={18}
-                    defaultValue={name}
-                  />
-                </label>
-                <button className="btn" type="submit">
-                  Simpan
-                </button>
-              </form>
+              <button className="btn" onClick={() => go("akun-threads")}>
+                <Settings2 />
+                Pengaturan akun Threads
+              </button>
               <small>
                 Pintasan keyboard · N untuk menulis, / untuk pencarian.
               </small>
@@ -615,8 +619,9 @@ function App() {
           {modal.type === "reset" && (
             <div className="stack">
               <p>
-                Semua suntingan, produk tambahan, dan jadwal lokal akan diganti
-                dengan data awal.
+                Pengaturan akun, suntingan, produk tambahan, dan jadwal di
+                browser ini akan kembali ke data awal. Sesi login Threads
+                terpisah dari data simulasi.
               </p>
               <div className="actions">
                 <button className="btn" onClick={close}>
