@@ -1,4 +1,10 @@
-# Thales
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/thales-logo-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/thales-logo-light.png">
+    <img alt="Thales" src="docs/assets/thales-logo-light.png" width="320">
+  </picture>
+</h1>
 
 **Dari pilihan produk sampai laporan komisi, dalam satu dasbor.**
 
