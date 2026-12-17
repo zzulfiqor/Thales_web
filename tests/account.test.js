@@ -2,11 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   accountChanges,
+  accountView,
+  editAccount,
+  migrateAccounts,
+  addAccounts,
+  selectAccount,
   activeHandle,
   postHandle,
   parseHandle,
 } from "../src/account.js";
 import { seed, batchDrafts, makeDraft } from "../src/data.js";
+import { totals, sentPosts } from "../src/stats.js";
 import handler from "../api/threads.js";
 
 test("normalize profile handles and reject unrelated links", () => {
@@ -89,11 +95,37 @@ test("Threads login is opt-in, checks state and never returns the token as profi
   process.env.THREADS_APP_SECRET = "mock-app-secret";
   const mock = t.mock.method(globalThis, "fetch", async (url, options) => {
     if (url.endsWith("/oauth/access_token")) {
+      if (options.body.get("code") === "second")
+        return Response.json({ access_token: "second-token" });
       assert.equal(options.body.get("code"), "demo-code");
       return Response.json({ access_token: "mock-access-token" });
     }
+    if (options.headers.Authorization === "Bearer second-token") {
+      if (url.includes("/me/threads?"))
+        return Response.json({
+          data: [
+            {
+              id: "142",
+              text: "Kopi",
+              permalink: "javascript:noop",
+              secret: "private",
+            },
+            { id: "143", text: "Dua" },
+          ],
+        });
+      if (url.includes("142/insights?"))
+        return Response.json({
+          data: [
+            { name: "views", values: [{ value: 0 }] },
+            { name: "likes", values: [{ value: 8 }] },
+          ],
+        });
+      if (url.includes("143/insights?"))
+        return new Response(null, { status: 403 });
+      return Response.json({ id: "431", username: "second" });
+    }
     assert.equal(options.headers.Authorization, "Bearer mock-access-token");
-    return Response.json({ username: "kopi.pagi" });
+    return Response.json({ id: "200", username: "kopi.pagi" });
   });
   assert.equal(
     (await invoke("?connect", "POST", "", "https://example.org")).statusCode,
@@ -102,7 +134,10 @@ test("Threads login is opt-in, checks state and never returns the token as profi
   const auth = await invoke("?connect", "POST");
   const url = new URL(auth.headers.Location);
   assert.equal(url.origin, "https://threads.com");
-  assert.equal(url.searchParams.get("scope"), "threads_basic");
+  assert.equal(
+    url.searchParams.get("scope"),
+    "threads_basic,threads_manage_insights",
+  );
   assert.equal(
     url.searchParams.get("redirect_uri"),
     "https://thales-web.vercel.app/api/threads",
@@ -126,14 +161,91 @@ test("Threads login is opt-in, checks state and never returns the token as profi
   const profile = await invoke("", "GET", session);
   assert.deepEqual(JSON.parse(profile.body), {
     enabled: true,
-    username: "kopi.pagi",
+    accounts: [{ id: "200", username: "kopi.pagi" }],
   });
+  assert.deepEqual(
+    JSON.parse((await invoke("", "GET", session + "abc")).body).accounts,
+    [],
+  );
+  assert.equal((await invoke("?stats=431", "GET", session)).statusCode, 401);
+  const next = await invoke("?connect", "POST", session);
+  const state = new URL(next.headers.Location).searchParams.get("state");
+  const result = await invoke(
+    "?code=second&state=" + state,
+    "GET",
+    next.headers["Set-Cookie"].split(";")[0] + "; " + session,
+  );
+  const second = result.headers["Set-Cookie"][1].split(";")[0];
+  const both = session + "; " + second;
+  assert.deepEqual(
+    JSON.parse((await invoke("", "GET", both)).body).accounts.map(
+      (a) => a.username,
+    ),
+    ["kopi.pagi", "second"],
+  );
+  const report = await invoke("?stats=431", "GET", both);
+  assert.equal(report.statusCode, 200);
+  assert.doesNotMatch(report.body, /private|token|javascript/);
+  const { posts } = JSON.parse(report.body);
+  assert.equal(posts[0].views, 0);
+  assert.equal(posts[0].likes, 8);
+  assert.equal(posts[0].replies, null);
+  assert.equal(posts[1].views, null);
+  assert.equal(totals(posts).likes, null);
+  assert.equal(totals(posts.slice(0, 1)).views, 0);
+  const disconnected = await invoke("?disconnect=431", "POST", both);
+  assert.match(disconnected.headers["Set-Cookie"], /threads-431=.*Max-Age=0/);
   assert.equal(
-    JSON.parse((await invoke("", "GET", session + "abc")).body).expired,
-    true,
+    (await invoke("?disconnect=431", "POST", both, "https://example.org"))
+      .statusCode,
+    403,
   );
-  const disconnected = await invoke("?disconnect", "POST", session);
-  assert.ok(
-    disconnected.headers["Set-Cookie"].every((c) => c.includes("Max-Age=0")),
+  assert.equal(
+    (
+      await invoke(
+        "?stats=431",
+        "GET",
+        second.replace("threads-431", "threads-200"),
+      )
+    ).statusCode,
+    401,
   );
+});
+
+test("bulk add, migrate, switch and edit without changing another account's timeline", () => {
+  const data = seed();
+  data.threads = { handle: "kopi" };
+  data.drafts = [makeDraft(data, data.products[0], data.day)];
+  const old = migrateAccounts(data);
+  assert.deepEqual(old.threads.handles, ["kopi", "ruangkos"]);
+  assert.ok(addAccounts(old, "a,b,@!!!").error);
+  const { workspace } = addAccounts(
+    old,
+    "@Pagi,@Kopi,https://threads.com/@Sore\n@Pagi",
+  );
+  assert.deepEqual(workspace.threads.handles, [
+    "kopi",
+    "ruangkos",
+    "pagi",
+    "sore",
+  ]);
+  const next = selectAccount(workspace, "sore");
+  assert.equal(accountView(next).drafts.length, 0);
+  const edited = editAccount(next, (v) => ({
+    ...v,
+    paused: true,
+    now: "18:10",
+    drafts: [makeDraft(v, v.products[2], v.day)],
+  }));
+  const back = selectAccount(edited, "kopi");
+  assert.equal(accountView(back).drafts[0].pid, 0);
+  assert.equal(back.now, data.now);
+  assert.equal(back.paused, false);
+  assert.equal(sentPosts(accountView(back)).length, 0);
+  assert.equal(
+    sentPosts(accountView(selectAccount(back, "ruangkos"))).length,
+    2,
+  );
+  assert.equal(accountView(selectAccount(back, "sore")).drafts[0].pid, 2);
+  assert.equal(selectAccount(back, "sore").paused, true);
 });

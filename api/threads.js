@@ -7,7 +7,7 @@ import {
 
 const RETURN = "/#akun-threads";
 const stateCookie = "__Host-thales-oauth",
-  sessionCookie = "__Host-thales-threads";
+  sessionCookie = "__Host-thales-threads-";
 const lifetime = 3600;
 const cookie = (key, value, ttl) =>
   key +
@@ -22,12 +22,12 @@ const read = (req, key) =>
     ?.slice(key.length + 1);
 
 // Only the same-origin function can decrypt this short-lived, read-only session.
-function seal(token, key) {
+function seal(account, key) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   const encrypted = Buffer.concat([
     cipher.update(
-      JSON.stringify({ token, until: Date.now() + lifetime * 1000 }),
+      JSON.stringify({ ...account, until: Date.now() + lifetime * 1000 }),
     ),
     cipher.final(),
   ]);
@@ -46,7 +46,7 @@ function unseal(value, key) {
         cipher.final(),
       ]).toString("utf8"),
     );
-    return payload.until > Date.now() ? payload.token : null;
+    return payload.until > Date.now() ? payload : null;
   } catch {
     return null;
   }
@@ -101,10 +101,9 @@ export default async function handler(req, res) {
   if (req.method === "POST" && req.headers.origin !== callback.origin)
     return json({ error: "origin" }, 403);
   if (req.method === "POST" && params.has("disconnect")) {
-    res.setHeader("Set-Cookie", [
-      cookie(sessionCookie, "", 0),
-      cookie(stateCookie, "", 0),
-    ]);
+    const id = params.get("disconnect");
+    if (!validId(id)) return json({ error: "account" }, 400);
+    res.setHeader("Set-Cookie", cookie(sessionCookie + id, "", 0));
     return redirect(RETURN + "?login=closed");
   }
   if (!enabled) {
@@ -122,7 +121,7 @@ export default async function handler(req, res) {
     const query = new URLSearchParams({
       client_id: app,
       redirect_uri: redirectUri,
-      scope: "threads_basic",
+      scope: "threads_basic,threads_manage_insights",
       response_type: "code",
       state,
     });
@@ -148,29 +147,92 @@ export default async function handler(req, res) {
         }),
       });
       if (!result.access_token) throw new Error("No token");
+      const token = result.access_token;
+      const profile = await request("v1.0/me?fields=id,username", auth(token));
+      const id = String(profile.id);
+      if (!validId(id) || !profile.username)
+        throw new Error("Missing identity");
+      const username = profile.username.toLowerCase();
       res.setHeader("Set-Cookie", [
         clear,
-        cookie(sessionCookie, seal(result.access_token, key), lifetime),
+        cookie(
+          sessionCookie + id,
+          seal({ token, id, username }, key),
+          lifetime,
+        ),
       ]);
       return redirect(RETURN + "?login=ok");
     } catch {
       return redirect(RETURN + "?login=failed");
     }
   }
-  const session = read(req, sessionCookie);
-  if (!session) return json({ enabled: true });
-  const token = unseal(session, key);
-  if (!token) {
-    res.setHeader("Set-Cookie", cookie(sessionCookie, "", 0));
-    return json({ enabled: true, expired: true });
+  const sessions = new Map();
+  for (const part of (req.headers.cookie || "").split(/;\s*/)) {
+    if (!part.startsWith(sessionCookie)) continue;
+    const [name, value] = part.split("=");
+    const id = name.slice(sessionCookie.length);
+    if (!validId(id)) continue;
+    const account = unseal(value, key);
+    if (account?.id === id) sessions.set(id, account);
   }
-  try {
-    const profile = await request("v1.0/me?fields=id,username", {
-      headers: { Authorization: "Bearer " + token },
+  if (!params.has("stats"))
+    return json({
+      enabled: true,
+      accounts: Array.from(sessions.values(), ({ id, username }) => ({
+        id,
+        username,
+      })),
     });
-    if (!profile.username) throw new Error("Missing handle");
-    return json({ enabled: true, username: profile.username });
+  const account = sessions.get(params.get("stats"));
+  if (!account) return json({ error: "session" }, 401);
+  try {
+    const posts = await insights(account.token);
+    return json({ posts });
   } catch {
-    return json({ enabled: true, unavailable: true });
+    return json({ error: "unavailable" }, 502);
   }
+}
+
+const validId = (id) => /^\d{1,30}$/.test(id);
+const auth = (token) => ({ headers: { Authorization: "Bearer " + token } });
+const metrics = ["views", "likes", "replies", "reposts", "quotes"];
+async function insights(token) {
+  const options = auth(token);
+  const { data } = await request(
+    "v1.0/me/threads?fields=id,text,timestamp,permalink&limit=10",
+    options,
+  );
+  if (!Array.isArray(data)) throw new Error("Missing posts");
+  return Promise.all(
+    data
+      .slice(0, 10)
+      .filter((post) => validId(post.id))
+      .map(async (post) => {
+        const { id, text, timestamp, permalink } = post;
+        const link = /^https:\/\/(?:www\.)?threads\.(?:net|com)\//i.test(
+          permalink,
+        )
+          ? permalink
+          : null;
+        const counts = Object.fromEntries(metrics.map((m) => [m, null]));
+        try {
+          const result = await request(
+            "v1.0/" + id + "/insights?metric=" + metrics.join(","),
+            options,
+          );
+          for (const row of result.data) {
+            const value = row.values?.[0]?.value ?? row.total_value?.value;
+            if (
+              metrics.includes(row.name) &&
+              Number.isSafeInteger(value) &&
+              value >= 0
+            )
+              counts[row.name] = value;
+          }
+        } catch {
+          // Keep the published post visible even when its metrics are inaccessible.
+        }
+        return { id, text, timestamp, link, ...counts };
+      }),
+  );
 }

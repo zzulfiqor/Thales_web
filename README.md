@@ -8,7 +8,7 @@
 
 **Pilih produk Shopee, tulis thread, lalu tentukan waktu terbitnya.**
 
-Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk satu akun Threads. Kamu bisa menyiapkan beberapa produk sekaligus dan tetap meninjau setiap tulisan sebelum menjadwalkannya.
+Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk beberapa akun Threads. Kamu bisa memilih banyak produk sekaligus dan tetap meninjau setiap tulisan sebelum menjadwalkannya.
 
 **[Coba Thales di Vercel ↗](https://thales-web.vercel.app)**
 
@@ -19,11 +19,11 @@ Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk satu aku
 3. Pilih waktu kosong, klik **Tinjau thread**, cek bagian terakhir, lalu pilih **Setujui & jadwalkan**.
 4. Di **Kalender**, klik **Jalankan jadwal berikutnya**. Jam simulasi maju ke unggahan terdekat. Buka **Riwayat** untuk memeriksa hasilnya.
 
-**Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Penulisan memakai templat lokal. Login Threads opsional hanya untuk profil. Publikasi, jadwal, dan data Shopee tetap berupa simulasi. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
+**Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Penulisan memakai templat lokal. Login Threads bersifat opsional untuk membaca profil dan statistik. Publikasi, jadwal, dan data Shopee tetap berupa simulasi. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
 
 ### [Kalender konten](https://thales-web.vercel.app/#kalender)
 
-Pilih **Bulan** untuk melihat tanggal yang terisi atau **Minggu** untuk membandingkan jumlah thread tiap hari. Pilih tanggal untuk melihat agenda dan sisa kapasitas. Klik salah satu **Jam kosong** lalu pilih produk. Editor akan memakai tanggal dan jam itu, lalu memeriksa jeda untuk produk tersebut.
+Pilih **Bulan** untuk melihat tanggal yang terisi atau **Minggu** untuk membandingkan jumlah thread tiap hari. Pilih tanggal untuk melihat agenda dan sisa kapasitas. Saat berganti bulan, lembar kalender terbalik mengikuti arah navigasi. Aktifkan pengurangan gerakan di perangkat untuk menonaktifkan efek. Klik salah satu **Jam kosong** lalu pilih produk. Editor akan memakai tanggal dan jam itu, lalu memeriksa jeda untuk produk tersebut.
 
 ![Kalender bulanan Thales dan agenda harian dengan penanda waktu simulasi](docs/assets/kalender.png)
 
@@ -31,9 +31,14 @@ Pilih **Bulan** untuk melihat tanggal yang terisi atau **Minggu** untuk membandi
 
 Buka avatar di kanan atas, atau pilih **Akun Threads** di menu ponsel.
 
+- Pilih **Tambah akun** lalu tempel beberapa nama pengguna atau tautan, pisahkan dengan koma atau baris baru. Ganti akun dari navbar. Katalog dibagikan, sedangkan draf, agenda, jam simulasi, dan riwayat terpisah.
 - Masukkan nama sapaan dan nama pengguna Threads. Bisa juga tempel tautan profil. Pratinjau berubah saat kamu mengetik.
 - Pilih templat awal untuk draf baru dan klik **Simpan perubahan**. Draf yang sedang dikerjakan mempertahankan teksnya. Jadwal yang sudah disetujui dan riwayat mempertahankan akun semula.
-- Mengetik nama pengguna hanya mengatur pratinjau. Untuk memuat nama pengguna melalui Meta, lihat [konfigurasi login](docs/THREADS.md). Aplikasi tidak meminta kata sandi lewat formulir.
+- Profil manual hanya berlaku di simulasi. Untuk memuat nama pengguna melalui Meta, lihat [konfigurasi login](docs/THREADS.md). Aplikasi tidak meminta kata sandi lewat formulir.
+
+### [Statistik Threads](https://thales-web.vercel.app/#statistik)
+
+Tab **Live** menampilkan hingga 10 unggahan terbaru dari akun yang sudah dihubungkan lewat Meta. Urutkan berdasarkan tayangan, suka, balasan, repost, atau kutipan. Tab **Simulasi** menghitung thread terkirim, produk unik, bagian, dan hari aktif dari data lokal per akun. Lihat [izin dan konfigurasi](docs/THREADS.md).
 
 ### Yang sudah bisa dicoba
 

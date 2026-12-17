@@ -21,7 +21,7 @@ Backlog ini menargetkan produksi. [Demo](https://thales-web.vercel.app) sudah me
 | TH-11 | R11 | Cocokkan konversi, validasi, pembatalan dan atribusi. Tampilkan status data dan total yang dapat direkonsiliasi. | TH-06, akses laporan |
 | TH-12 | R10 | Tambahkan gambar berizin dan seri Threads. Simpan urutan serta ID induk. Uji pemulihan mulai bagian yang gagal. | TH-08 |
 
-**Demo lokal** memakai satu akun Threads simulasi. Jalankan `node --test` lalu ikuti [alur uji](UX.md#alur-uji) tanpa akun penyedia.
+**Demo lokal** memakai beberapa akun Threads simulasi. Jalankan `node --test` lalu ikuti [alur uji](UX.md#alur-uji) tanpa akun penyedia.
 
 **Pilot terbatas** memerlukan kelulusan TH-01 sampai TH-08 termasuk uji integrasi akun Threads. Templat menjadi jalur utama sampai TH-09 lolos validasi. TH-10 sampai TH-12 dapat diaktifkan secara terpisah.
 

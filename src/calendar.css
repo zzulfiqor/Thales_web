@@ -246,13 +246,13 @@
   box-shadow: inset 0 0 0 1px #be6538;
   border-radius: 50%;
 }
-.dateCell[aria-pressed="true"] {
+.dateCell:is([aria-pressed="true"], .wasSelected) {
   background: #f7e8d4;
   box-shadow: inset 0 0 0 1px #dfb58e;
   border-radius: 8px;
   border-color: transparent;
 }
-.dateCell[aria-pressed="true"] .dayNumber {
+.dateCell:is([aria-pressed="true"], .wasSelected) .dayNumber {
   color: #fff8ef;
   background: #a64921;
   border-radius: 50%;
@@ -865,4 +865,20 @@
     opacity: 0.68;
     translate: 0 3px;
   }
+}
+
+.calendarPaper {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 0 0 5px 5px;
+}
+.oldPaper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.calendarPaper .monthGrid {
+  transform-origin: 50% 0;
+  background: #fffdf7;
 }

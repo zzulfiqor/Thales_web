@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import {
   ArrowLeft,
+  Plus,
+  X,
   ArrowUpRight,
   Check,
   Save,
@@ -12,9 +14,12 @@ import {
   Layers,
   Copy,
 } from "lucide-react";
+import { useThreads } from "./useThreads";
 import { ThreadsIcon } from "./ui";
 import {
   accountDefaults,
+  addAccounts,
+  selectAccount,
   accountChanges,
   parseHandle,
   postHandle,
@@ -33,7 +38,6 @@ const results = {
 };
 
 function Connection({ handle, useProfile, dirty }) {
-  const [profile, setProfile] = useState(null);
   const [retry, reload] = useState(0);
   const [copied, copy] = useState(false);
   const [result] = useState(() =>
@@ -42,25 +46,9 @@ function Connection({ handle, useProfile, dirty }) {
   const callback = location.origin + "/api/threads";
   useEffect(() => {
     if (result) history.replaceState(null, "", "#akun-threads");
-    const controller = new AbortController();
-    setProfile(null);
-    fetch("/api/threads", { cache: "no-store", signal: controller.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error();
-        if (!r.headers.get("content-type")?.includes("application/json"))
-          return { enabled: false };
-        return r.json();
-      })
-      .then((value) => {
-        if (!controller.signal.aborted) setProfile(value);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setProfile({ error: true });
-      });
-    return () => controller.abort();
-  }, [retry, result]);
-  const account = parseHandle(profile?.username || "");
-  const connected = Boolean(account);
+  }, [result]);
+  const profile = useThreads("/api/threads", retry);
+  const accounts = profile?.accounts || [];
   return (
     <section className="metaConnection">
       <h2>
@@ -97,7 +85,7 @@ function Connection({ handle, useProfile, dirty }) {
                 >
                   Meta for Developers ↗
                 </a>{" "}
-                dan pilih aplikasi Threads.
+                dan aktifkan izin threads_basic serta threads_manage_insights.
               </li>
               <li>Daftarkan alamat pengalihan ini.</li>
             </ol>
@@ -144,36 +132,38 @@ function Connection({ handle, useProfile, dirty }) {
       ) : (
         <>
           <p>
-            {connected
-              ? "Masuk sebagai @" + account + "."
-              : profile.unavailable
-                ? "Profil belum dapat dimuat. Coba sambungkan ulang."
-                : profile.expired
-                  ? "Sesi telah berakhir. Masuk kembali untuk memuat profil."
-                  : "Masuk lewat Meta untuk mengambil nama pengguna Threads milikmu."}
+            Izinkan akses profil dan statistik untuk setiap akun lewat Meta.
+            Publikasi tetap simulasi.
           </p>
-          {connected && account !== handle && (
-            <button className="link" onClick={() => useProfile(account)}>
-              Gunakan @{account}
-            </button>
-          )}
-          <p>Hanya untuk membaca profil. Publikasi tetap simulasi.</p>
-          <form
-            action={"/api/threads?" + (connected ? "disconnect" : "connect")}
-            method="post"
-          >
-            <button type="submit" className="btn" disabled={dirty}>
-              {connected ? (
-                <>
-                  <Unlink />
-                  Putuskan sesi
-                </>
-              ) : (
-                <>
-                  <ThreadsIcon />
-                  Hubungkan Threads
-                </>
+          {accounts.map(({ id, username }) => (
+            <div className="linkedProfile" key={id}>
+              <b>@{username}</b>
+              {username !== handle && (
+                <button
+                  className="link"
+                  disabled={dirty}
+                  onClick={() => useProfile(username)}
+                >
+                  Gunakan @{username}
+                </button>
               )}
+              <form action={"/api/threads?disconnect=" + id} method="post">
+                <button type="submit" className="link" disabled={dirty}>
+                  <Unlink size={14} />
+                  Putuskan sesi
+                </button>
+              </form>
+            </div>
+          ))}
+          {accounts.length > 0 && (
+            <a className="link" href="#statistik">
+              Lihat statistik live ↗
+            </a>
+          )}
+          <form action="/api/threads?connect" method="post">
+            <button type="submit" className="btn" disabled={dirty}>
+              <ThreadsIcon />
+              {accounts.length ? "Hubungkan akun lain" : "Hubungkan Threads"}
             </button>
           </form>
           {dirty && (
@@ -195,9 +185,12 @@ export function AccountPage({ data, onSave, local }) {
     draft.format !== saved.format;
   const name = draft.name.trim();
   const updated = accountChanges(data, draft);
-  const keep = data.posts.filter(
-    (p) => p.state === 1 && postHandle(p) !== handle,
-  ).length;
+  const keep =
+    handle === saved.handle
+      ? 0
+      : data.posts.filter(
+          (p) => p.state === 1 && postHandle(p) === saved.handle,
+        ).length;
   const update = (patch) => edit((prev) => ({ ...prev, ...patch }));
   function save(e) {
     e.preventDefault();
@@ -214,6 +207,7 @@ export function AccountPage({ data, onSave, local }) {
       <h1>
         Akun <em>Threads</em>
       </h1>
+      <Profiles {...{ data, onSave }} dirty={changed} />
       <div className="settingsBody">
         <form className="identity" onSubmit={save}>
           <h2>Profil di Thales</h2>
@@ -251,7 +245,7 @@ export function AccountPage({ data, onSave, local }) {
           </div>
           <small id="handleTip" className={!handle ? "error" : ""}>
             {handle
-              ? "Bisa juga tempel tautan profil Threads."
+              ? "Nama baru akan ditambahkan sebagai akun aktif. Akun lama tetap tersimpan."
               : "Gunakan 1–30 huruf, angka, garis bawah, atau titik di antara karakter."}
           </small>
           <fieldset>
@@ -329,11 +323,143 @@ export function AccountPage({ data, onSave, local }) {
           </section>
           <Connection
             handle={handle}
-            useProfile={(value) => update({ handle: value })}
+            useProfile={(value) =>
+              onSave(selectAccount(data, value), "Akun aktif · @" + value)
+            }
             dirty={changed}
           />
         </aside>
       </div>
     </main>
+  );
+}
+
+function Profiles({ data, onSave, dirty }) {
+  const { handle, handles } = data.threads;
+  const [input, setInput] = useState(null);
+  const result = input?.trim() ? addAccounts(data, input) : null;
+  function add(e) {
+    e.preventDefault();
+    if (!result?.workspace || dirty) return;
+    onSave(
+      result.workspace,
+      result.workspace.threads.handles.length -
+        handles.length +
+        " akun ditambahkan",
+    );
+    setInput(null);
+  }
+  function remove(h) {
+    if (
+      !window.confirm(
+        "Keluarkan @" +
+          h +
+          " dari daftar? Draf dan riwayat akan muncul lagi jika akun ditambahkan kembali.",
+      )
+    )
+      return;
+    onSave(
+      {
+        ...data,
+        threads: { ...data.threads, handles: handles.filter((v) => v !== h) },
+      },
+      "@" + h + " dikeluarkan dari daftar",
+    );
+  }
+  return (
+    <section className="profiles">
+      <div className="btwn">
+        <h2>Akun di ruang kerja</h2>
+        <button
+          className="link"
+          aria-expanded={input !== null}
+          onClick={() => setInput(input === null ? "" : null)}
+        >
+          {input === null ? (
+            <>
+              <Plus size={17} />
+              Tambah akun
+            </>
+          ) : (
+            <>Batal</>
+          )}
+        </button>
+      </div>
+      <p>
+        Draf, kalender, dan riwayat mengikuti akun aktif. Untuk statistik live,
+        sambungkan akun lewat Meta.
+      </p>
+      <div className="profileList">
+        {handles.map((h) => {
+          const pending = data.posts.some(
+            (item) => postHandle(item) === h && [0, 1].includes(item.state),
+          );
+          return (
+            <div key={h} className={h === handle ? "current" : ""}>
+              <button
+                disabled={dirty || h === handle}
+                aria-pressed={h === handle}
+                onClick={() =>
+                  onSave(selectAccount(data, h), "Akun aktif · @" + h)
+                }
+              >
+                {h === handle ? <Check size={16} /> : <ThreadsIcon />}
+                <span>@{h}</span>
+              </button>
+              {h !== handle && (
+                <button
+                  disabled={dirty || pending}
+                  aria-label={"Keluarkan @" + h}
+                  title={
+                    pending
+                      ? "Selesaikan unggahan yang tertunda dahulu"
+                      : "Keluarkan dari daftar"
+                  }
+                  onClick={() => remove(h)}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {dirty && (
+        <small>
+          Simpan atau batalkan perubahan profil sebelum beralih akun.
+        </small>
+      )}
+      {input !== null && (
+        <form onSubmit={add} className="addProfiles">
+          <label htmlFor="profiles">
+            Masukkan nama pengguna atau tautan profil, pisahkan dengan koma atau
+            baris baru.
+          </label>
+          <textarea
+            id="profiles"
+            autoFocus
+            rows={2}
+            value={input}
+            placeholder="@kopipagi, @rumahsenja"
+            onChange={(e) => setInput(e.target.value)}
+          />
+          {result?.error && (
+            <small role="alert" className="error">
+              {result.error}
+            </small>
+          )}
+          <button
+            className="btn primary"
+            disabled={!result?.workspace || dirty}
+          >
+            Tambahkan
+            {result?.workspace
+              ? " " + (result.workspace.threads.handles.length - handles.length)
+              : ""}{" "}
+            akun
+          </button>
+        </form>
+      )}
+    </section>
   );
 }

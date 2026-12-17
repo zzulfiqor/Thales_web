@@ -6,6 +6,8 @@ import {
   PenLine,
   CalendarDays,
   History,
+  ChartNoAxesCombined,
+  ChevronDown,
   Files,
   Settings2,
   Plus,
@@ -23,7 +25,15 @@ import "./style.css";
 import Miletus from "./Miletus";
 import { Calendar } from "./Calendar";
 import { AccountPage } from "./AccountPage";
-import { activeHandle } from "./account";
+import Stats from "./Stats";
+import "./multi.css";
+import {
+  migrateAccounts,
+  selectAccount,
+  accountView,
+  editAccount,
+  activeHandle,
+} from "./account";
 import "./account.css";
 import Notifications from "./Notifications";
 import logo from "../docs/assets/thales-logo-dark.png";
@@ -46,6 +56,7 @@ const links = [
   ["draf", "Draf", Files],
   ["kalender", "Kalender", CalendarDays],
   ["riwayat", "Riwayat", History],
+  ["statistik", "Statistik", ChartNoAxesCombined],
 ];
 
 function getPage() {
@@ -60,13 +71,25 @@ function getPage() {
   );
 }
 function App() {
-  const [data, set] = useState(() => {
+  const [workspace, write] = useState(() => {
     try {
-      return loadWorkspace(localStorage);
+      return migrateAccounts(loadWorkspace(localStorage));
     } catch {
-      return seed();
+      return migrateAccounts(seed());
     }
   });
+  const data = React.useMemo(() => accountView(workspace), [workspace]);
+  const set = (action) => write((prev) => editAccount(prev, action));
+  const handles = workspace.threads.handles;
+  function changeAccount(next, message) {
+    if (activeHandle(next) !== activeHandle(workspace)) {
+      setDay(next.day);
+      close();
+      menu(false);
+    }
+    write(next);
+    notify(message || "Akun aktif · @" + activeHandle(next));
+  }
   const [[page, label], route] = useState(getPage),
     [modal, open] = useState(null),
     [msg, toast] = useState(""),
@@ -76,12 +99,12 @@ function App() {
   const [local, allow] = useState(true);
   useEffect(() => {
     try {
-      localStorage.setItem(storage, JSON.stringify(data));
+      localStorage.setItem(storage, JSON.stringify(workspace));
       allow(true);
     } catch {
       allow(false);
     }
-  }, [data]);
+  }, [workspace]);
   useEffect(() => {
     function nav() {
       route(getPage());
@@ -338,15 +361,43 @@ function App() {
             </a>
           </nav>
           <div className="tools account">
-            <button className="sim" onClick={openInfo}>
+            {handles.length > 1 && (
+              <label className="switcher">
+                <span>@{activeHandle(data)}</span>
+                <ChevronDown size={14} />
+                <select
+                  aria-label="Ganti akun Threads"
+                  value={activeHandle(data)}
+                  onChange={(e) =>
+                    changeAccount(selectAccount(workspace, e.target.value))
+                  }
+                >
+                  {handles.map((h) => (
+                    <option key={h} value={h}>
+                      @{h}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button
+              className="sim"
+              aria-label={data.paused ? "Dijeda" : "Simulasi"}
+              title="Ruang simulasi"
+              onClick={openInfo}
+            >
               <span />
               {data.paused ? "Dijeda" : "Simulasi"}
             </button>
             <Notifications
+              key={activeHandle(data)}
               {...{ data, modal, detail }}
               closeMenu={() => menu(false)}
               markRead={(read) =>
-                set((prev) => ({ ...prev, read: [...new Set(read)] }))
+                set((prev) => ({
+                  ...prev,
+                  read: [...new Set([...(prev.read || []), ...read])],
+                }))
               }
               history={() => go("riwayat")}
             />
@@ -449,14 +500,19 @@ function App() {
         </>
       ) : page === "kalender" ? (
         <Calendar {...{ data, detail, create, advance, day, setDay, cta }} />
+      ) : page === "statistik" ? (
+        <Stats
+          data={data}
+          onSelect={(h) => changeAccount(selectAccount(workspace, h))}
+        />
       ) : page === "akun-threads" ? (
         <AccountPage
-          data={data}
+          key={activeHandle(data)}
+          data={workspace}
           local={local}
-          onSave={(updated) => {
-            set(updated);
-            notify("Pengaturan akun disimpan");
-          }}
+          onSave={(updated, message = "Pengaturan akun disimpan") =>
+            changeAccount(updated, message)
+          }
         />
       ) : (
         <main className="container page">
@@ -641,7 +697,7 @@ function App() {
                 <button
                   className="btn primary"
                   onClick={() => {
-                    set(seed());
+                    write(migrateAccounts(seed()));
                     setDay(seed().day);
                     go("hari-ini");
                     notify("Simulasi direset");

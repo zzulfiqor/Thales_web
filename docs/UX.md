@@ -2,13 +2,13 @@
 
 [Beranda](../README.md) · [PRD](PRD.md) · [Pengujian](DELIVERY.md)
 
-Prototipe ini melayani satu kreator dan satu akun Threads. Evaluasi dilakukan dengan menelusuri tugas di browser. Dampaknya terhadap waktu kerja kreator masih perlu diukur.
+Prototipe ini melayani satu kreator dan beberapa akun Threads. Evaluasi dilakukan dengan menelusuri tugas di browser. Dampaknya terhadap waktu kerja kreator masih perlu diukur.
 
 ## Temuan dan perubahan
 
 | Hambatan saat menyiapkan rekomendasi | Perubahan yang bisa dicoba |
 | --- | --- |
-| Kreator harus memilih tujuan meski selalu memakai akun yang sama. | Editor langsung menampilkan identitas akun Threads. Persetujuan cukup sekali untuk satu rangkaian. |
+| Kreator sulit memastikan akun tujuan saat berpindah profil. | Pemilih di navbar dan editor menampilkan identitas akun aktif. Persetujuan cukup sekali untuk satu rangkaian. |
 | Studio mengulang katalog. Draf sebelumnya mudah tertimpa saat berpindah produk. | Produk khusus untuk memilih barang. Draf punya pencarian, simpan otomatis, duplikasi, dan konfirmasi hapus. Beranda membuka kembali draf terakhir. |
 | Menyiapkan beberapa rekomendasi mengharuskan kreator membuka katalog berkali-kali. | Pilih banyak membuat satu draf per produk dan melewati produk yang sudah memiliki draf. Setiap draf tetap ditinjau sendiri. |
 | Nama produk saja sulit membedakan dua unggahan. | Agenda menampilkan potongan pembuka, jumlah bagian untuk seri, dan status tertulis. Pencarian juga memeriksa isi. |

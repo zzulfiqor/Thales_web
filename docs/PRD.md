@@ -4,7 +4,7 @@
 
 **Draf v0.2 · 16 Desember 2026**
 
-Sasaran awal adalah kreator afiliasi Shopee Indonesia yang mengelola satu akun Threads miliknya sendiri. Pilot memakai satu pemilik, satu ruang kerja, mata uang rupiah, dan zona waktu Asia/Jakarta.
+Sasaran awal adalah kreator afiliasi Shopee Indonesia yang mengelola beberapa akun Threads miliknya sendiri. Pilot memakai satu pemilik, satu ruang kerja, mata uang rupiah, dan zona waktu Asia/Jakarta.
 
 ## Masalah dan hasil yang diinginkan
 
@@ -28,7 +28,7 @@ Di luar pilot terdapat akun tim, pembayaran komisi, pembuatan video, pengiriman 
 
 | ID | Kebutuhan | Diterima ketika |
 | --- | --- | --- |
-| R01 | Kelola koneksi dan jeda | Pemilik melihat akun Threads beserta izinnya. Akun terputus atau dijeda tidak menerima kiriman baru. Mode simulasi tampak jelas. |
+| R01 | Kelola beberapa akun dan jeda | Pemilik menambahkan beberapa profil dan beralih akun tanpa memindahkan draf atau riwayat. Setiap koneksi Meta memerlukan izin sendiri. Akun terputus atau dijeda tidak menerima kiriman baru. Mode simulasi tampak jelas. |
 | R02 | Masukkan katalog | Input manual dan CSV melewati validasi yang sama. Pratinjau membedakan baru, berubah, duplikat, dan salah. Hanya baris valid yang dikonfirmasi masuk. |
 | R03 | Pilih berdasarkan alasan | Filter kategori dan harga dapat digabung. Skor memperlihatkan komponennya. Produk tanpa data lengkap tetap bisa dipilih manual. |
 | R04 | Susun rekomendasi | Tersedia daftar draf dengan pencarian dan simpan otomatis, templat lokal, serta pratinjau final berisi pengungkapan afiliasi dan tautan yang sesuai produk. |
