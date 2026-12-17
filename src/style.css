@@ -1652,14 +1652,11 @@ button .badge {
     serif;
   color: var(--fg);
 }
-.notebook > svg {
-  box-sizing: content-box;
-  width: 24px;
-  height: 24px;
-  padding: 12px;
-  color: var(--gold);
-  background: #f2e7d8;
-  border-radius: 12px;
+.notebook > img {
+  display: block;
+  width: clamp(88px, 10vw, 118px);
+  height: auto;
+  margin: 0 auto;
 }
 .notebook .link {
   margin-top: 20px;

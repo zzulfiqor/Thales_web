@@ -13,7 +13,6 @@ import {
   X,
   Copy,
   Trash2,
-  FilePenLine,
   Layers,
   CheckSquare,
   Square,
@@ -321,7 +320,13 @@ export function Drafts({ data, resume, duplicate, create, remove }) {
   if (!data.drafts.length)
     return (
       <div className="empty notebook">
-        <FilePenLine size={36} />
+        <img
+          src="/draft-notebook.webp"
+          alt=""
+          width={256}
+          height={160}
+          decoding="async"
+        />
         <h2>Mulai thread pertamamu</h2>
         <p>Setiap suntingan tersimpan otomatis di browser ini.</p>
         <button className="btn primary" onClick={() => create()}>

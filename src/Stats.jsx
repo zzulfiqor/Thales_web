@@ -184,6 +184,14 @@ function Live({ handle, onSelect, preview }) {
         <LiveReport id={current.id} key={current.id} refresh={refresh} />
       ) : (
         <section className="statEmpty">
+          <img
+            className="statIllustration"
+            src="/stats-telescope.webp"
+            alt=""
+            width={256}
+            height={160}
+            decoding="async"
+          />
           <div>
             <h2>
               {profile.enabled

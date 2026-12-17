@@ -202,12 +202,22 @@
   margin-top: 25px;
 }
 .statEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   margin-top: 24px;
   padding: clamp(24px, 4vw, 44px);
   background: var(--panel);
   border: 1px solid var(--line);
   border-left: 3px solid #ba7c52;
   border-radius: 0 8px 8px 0;
+}
+.statIllustration {
+  order: 1;
+  flex: none;
+  width: clamp(106px, 15vw, 148px);
+  height: auto;
 }
 .insights .statEmpty h2 {
   font:
@@ -343,5 +353,15 @@
   }
   .statLinks {
     gap: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .statEmpty {
+    display: grid;
+    gap: 10px;
+  }
+  .statIllustration {
+    order: 0;
+    width: 78px;
   }
 }
