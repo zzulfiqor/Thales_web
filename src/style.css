@@ -1140,6 +1140,8 @@ details p {
     top: 100%;
     left: 0;
     height: auto;
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
     flex-direction: column;
     gap: 0;
     background: #101721;

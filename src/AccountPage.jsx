@@ -6,15 +6,13 @@ import {
   ArrowUpRight,
   Check,
   Save,
-  ChevronDown,
   Link2,
   Unlink,
   AlignLeft,
   MessageCircle,
   Layers,
-  Copy,
 } from "lucide-react";
-import ShopeeConnection, { vercelSettings } from "./ShopeeConnection";
+import ShopeeConnection from "./ShopeeConnection";
 import { useThreads } from "./useThreads";
 import { ThreadsIcon } from "./ui";
 import {
@@ -41,11 +39,9 @@ const results = {
 
 function Connection({ handle, useProfile, dirty }) {
   const [retry, reload] = useState(0);
-  const [copied, copy] = useState(false);
   const [result] = useState(() =>
     new URLSearchParams(location.hash.split("?")[1]).get("login"),
   );
-  const callback = location.origin + "/api/threads";
   useEffect(() => {
     if (result) history.replaceState(null, "", "#akun-threads");
   }, [result]);
@@ -73,72 +69,9 @@ function Connection({ handle, useProfile, dirty }) {
             Login lewat Meta belum aktif. Kamu bisa mengatur profil simulasi di
             sini.
           </p>
-          <details>
-            <summary>
-              Cara mengaktifkan login <ChevronDown size={16} />
-            </summary>
-            <ol>
-              <li>
-                Buka{" "}
-                <a
-                  href="https://developers.facebook.com/apps/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Meta for Developers ↗
-                </a>{" "}
-                lalu buat aplikasi dengan use case Threads. Siapkan izin{" "}
-                <code>threads_basic</code> dan{" "}
-                <code>threads_manage_insights</code>. Jika aplikasi masih dalam
-                mode pengembangan, gunakan akun yang sudah diberi akses di Meta.
-              </li>
-              <li>Daftarkan alamat pengalihan ini.</li>
-            </ol>
-            <div className="callback">
-              <code>{callback}</code>
-              <button
-                type="button"
-                className="bare"
-                aria-label="Salin alamat pengalihan"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(callback);
-                    copy(true);
-                  } catch {
-                    copy("manual");
-                  }
-                }}
-              >
-                {copied === true ? <Check /> : <Copy />}
-              </button>
-            </div>
-            {copied && (
-              <small role="status">
-                {copied === true
-                  ? "Alamat disalin"
-                  : "Pilih alamat di atas untuk menyalinnya."}
-              </small>
-            )}
-            <ol start={3}>
-              <li>
-                Di{" "}
-                <a href={vercelSettings} target="_blank" rel="noreferrer">
-                  Environment Variables di Vercel
-                </a>
-                , isi <code>THREADS_APP_ID</code> dan{" "}
-                <code>THREADS_APP_SECRET</code> dari aplikasi Threads untuk
-                Production. Simpan App Secret sebagai Secret, deploy ulang, lalu
-                pilih <b>Hubungkan Threads</b> setelah konfigurasi terdeteksi.
-              </li>
-            </ol>
-            <small>
-              Rahasia aplikasi hanya untuk server. Jangan tempelkan di formulir
-              profil.
-            </small>
-            <button className="link" onClick={() => reload(retry + 1)}>
-              Periksa lagi
-            </button>
-          </details>
+          <button className="link" onClick={() => reload(retry + 1)}>
+            Periksa lagi
+          </button>
         </>
       ) : (
         <>
@@ -185,6 +118,9 @@ function Connection({ handle, useProfile, dirty }) {
           )}
         </>
       )}
+      <a className="link connectionTutorial" href="#tutorial?provider=threads">
+        Tutorial koneksi Threads <ArrowUpRight size={14} />
+      </a>
     </section>
   );
 }

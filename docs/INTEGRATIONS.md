@@ -1,6 +1,6 @@
 # Koneksi API Thales
 
-[Buka Akun Threads](https://thales-web.vercel.app/#akun-threads) untuk melihat status Threads dan Shopee Affiliate. Isi kredensial di **Settings → Environment Variables** pada proyek Thales di Vercel, pilih **Production**, lalu deploy ulang setelah perubahan. Simpan App Secret sebagai **Secret**.
+[Buka Tutorial di Thales](https://thales-web.vercel.app/#tutorial) untuk mengikuti langkah di aplikasi. Status Threads dan Shopee Affiliate tersedia di [Akun Threads](https://thales-web.vercel.app/#akun-threads). Isi kredensial di **Settings → Environment Variables** pada proyek Thales di Vercel, pilih **Production**, lalu deploy ulang setelah perubahan. Simpan App Secret sebagai **Secret**.
 
 ## Threads
 

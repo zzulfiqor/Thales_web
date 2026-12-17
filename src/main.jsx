@@ -18,6 +18,7 @@ import {
   Pause,
   Play,
   Menu,
+  BookOpen,
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/latin.css";
@@ -27,6 +28,7 @@ import Miletus from "./Miletus";
 import { Calendar } from "./Calendar";
 import { AccountPage } from "./AccountPage";
 import Stats from "./Stats";
+import Tutorial from "./Tutorial";
 import "./multi.css";
 import {
   migrateAccounts,
@@ -62,17 +64,20 @@ const links = [
   ["kalender", "Kalender", CalendarDays],
   ["riwayat", "Riwayat", History],
   ["statistik", "Statistik", ChartNoAxesCombined],
+  ["tutorial", "Tutorial", BookOpen],
 ];
 
 function getPage() {
-  if (location.hash.split("?")[0] === "#akun-threads")
-    return ["akun-threads", "Akun Threads"];
+  const [slug, search] = location.hash.slice(1).split("?");
+  if (slug === "akun-threads") return ["akun-threads", "Akun Threads"];
+  if (slug === "tutorial")
+    return [
+      "tutorial",
+      "Tutorial",
+      new URLSearchParams(search).get("provider"),
+    ];
   return (
-    links.find(
-      (l) =>
-        l[0] ===
-        (location.hash === "#studio" ? "draf" : location.hash.slice(1)),
-    ) || links[0]
+    links.find(([id]) => id === (slug === "studio" ? "draf" : slug)) || links[0]
   );
 }
 function Brand({ onClick }) {
@@ -125,7 +130,7 @@ function App() {
     write(next);
     notify(message || "Akun aktif · @" + activeHandle(next));
   }
-  const [[page, label], route] = useState(getPage),
+  const [[page, label, provider], route] = useState(getPage),
     [modal, open] = useState(null),
     [msg, toast] = useState(""),
     timer = useRef(),
@@ -583,6 +588,8 @@ function App() {
           data={data}
           onSelect={(h) => changeAccount(selectAccount(workspace, h))}
         />
+      ) : page === "tutorial" ? (
+        <Tutorial key={provider || "threads"} provider={provider} />
       ) : page === "akun-threads" ? (
         <AccountPage
           key={activeHandle(data)}

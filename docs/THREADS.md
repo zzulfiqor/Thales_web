@@ -19,7 +19,7 @@ Saat menyetujui jadwal, aplikasi menyimpan nama pengguna bersama isi thread. Ent
 Login ini opsional. Pengaturan lokal dan publikasi simulasi tetap tersedia tanpa kredensial. Aktifkan izin `threads_basic` untuk profil dan unggahan serta `threads_manage_insights` untuk statistik. Login tidak memberikan akses ke penerbitan dan tidak menghubungkan Shopee.
 
 1. Di [Meta for Developers](https://developers.facebook.com/apps/), pilih aplikasi untuk Threads. Gunakan akun yang sudah memiliki akses ke aplikasi.
-2. Daftarkan URI pengalihan OAuth persis seperti yang dicetak di **Akun Threads → Cara mengaktifkan login**. Alamat produksi saat ini adalah `https://thales-web.vercel.app/api/threads`.
+2. Daftarkan URI pengalihan OAuth persis seperti yang dicetak di **Tutorial → Threads**. Alamat produksi saat ini adalah `https://thales-web.vercel.app/api/threads`.
 3. Di pengaturan proyek Vercel, isi variabel server `THREADS_APP_ID` dan `THREADS_APP_SECRET` dari konfigurasi Threads aplikasi itu. Jika memakai domain lain, atur `THREADS_REDIRECT_URI` ke alamat HTTPS di domain tersebut dengan path `/api/threads`. Simpan rahasia hanya di server. Hindari awalan `VITE_`.
 4. Deploy ulang proyek dan buka halaman akun di domain yang didaftarkan. Simpan atau batalkan perubahan lokal sebelum memilih **Hubungkan Threads**.
 5. Setelah kembali dari Meta, pilih **Gunakan @nama** untuk mengaktifkan profil di Thales. Pilih **Hubungkan akun lain** untuk memberi izin pada akun berikutnya. Nama pengguna yang diketik manual tidak membuktikan kepemilikan profil.

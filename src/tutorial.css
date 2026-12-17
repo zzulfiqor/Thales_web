@@ -1,0 +1,80 @@
+.tutorial {
+  max-width: 850px;
+}
+.tutorial .pageTitle {
+  margin-bottom: 19px;
+}
+.tutorialTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.tutorialTopics a {
+  padding: 9px 14px;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tutorialTopics a:hover,
+.tutorialTopics a[aria-current] {
+  color: var(--gold);
+  border-color: #bd8c64;
+}
+.tutorialTopics a[aria-current] {
+  background: #f5e8d5;
+}
+.tutorialTopics a[aria-current]:after {
+  content: none;
+}
+.tutorialGuide {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: clamp(18px, 4vw, 38px);
+  overflow-wrap: anywhere;
+}
+.tutorialGuide > p {
+  margin-top: 5px;
+}
+.tutorialSteps {
+  margin: 19px 0 24px;
+  padding-left: 23px;
+}
+.tutorialSteps li {
+  padding: 13px 0 13px 4px;
+  border-top: 1px solid var(--line);
+}
+.tutorialSteps li::marker {
+  color: var(--gold);
+  font-weight: 650;
+}
+.tutorialSteps p {
+  margin-top: 5px;
+}
+.tutorialSteps a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tutorialSteps code {
+  color: #604132;
+  font-size: 0.87em;
+}
+.tutorialCallback {
+  margin: 12px 0 5px;
+  padding: 6px 8px 6px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #faf5ec;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.tutorialCallback .btn {
+  min-height: 34px;
+  padding: 6px 11px;
+}

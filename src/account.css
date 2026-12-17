@@ -246,37 +246,8 @@
 .metaConnection p {
   margin: 9px 0 13px;
 }
-.metaConnection details {
-  border-top: 1px solid var(--line);
-  margin-top: 16px;
-  font-size: 14px;
-}
-.metaConnection summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  font-weight: 580;
-  padding: 15px 0;
-  cursor: pointer;
-  color: var(--gold);
-}
-.metaConnection summary::-webkit-details-marker {
-  display: none;
-}
-.metaConnection details[open] summary svg {
-  transform: rotate(180deg);
-}
-.metaConnection ol {
-  margin: 0 0 12px;
-  padding-left: 18px;
-}
 .metaConnection a {
   text-decoration: underline;
-}
-.metaConnection li + li {
-  margin-top: 6px;
 }
 .metaConnection code {
   overflow-wrap: anywhere;
@@ -285,22 +256,10 @@
 .metaConnection small {
   margin-top: 9px;
 }
-.metaConnection details .link {
-  margin-top: 12px;
-}
-.callback {
+.connectionTutorial {
+  width: fit-content;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 5px 8px 5px 12px;
-  border: 1px solid var(--line);
-  background: #fffdf8;
-  border-radius: 6px;
-  margin-bottom: 12px;
-}
-.callback button {
-  flex: none;
+  margin-top: 12px;
 }
 @media (max-width: 940px) {
   .bar nav .mobileAccount {
@@ -434,13 +393,6 @@
   padding-top: 22px;
   border-top: 1px solid var(--line);
 }
-.shopeeConnection li {
-  overflow-wrap: anywhere;
-}
 .shopeeConnection > .btn {
   margin-top: 12px;
-}
-.shopeeConnection li svg {
-  display: inline;
-  vertical-align: text-bottom;
 }
