@@ -1925,7 +1925,18 @@ button .badge {
   scroll-padding-top: 84px;
 }
 body {
+  margin: 0;
   min-height: 100vh;
+  background-image: linear-gradient(
+    transparent calc(100% - 1px),
+    rgb(66 98 128 / 11%) 0
+  );
+  background-size: 100% 32px;
+}
+@media (max-width: 680px) {
+  body {
+    background-size: 100% 28px;
+  }
 }
 .hero .container:after {
   content: "";
