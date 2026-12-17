@@ -35,14 +35,7 @@
   padding: 32px 0 90px;
 }
 .settingsPage > h1 {
-  font:
-    400 58px/1.09 "Instrument Serif",
-    serif;
-  letter-spacing: -1.3px;
   margin: 14px 0 27px;
-}
-.settingsPage > h1 em {
-  color: #964723;
 }
 .settingsBody {
   display: grid;
@@ -337,7 +330,6 @@
     padding: 22px 0 65px;
   }
   .settingsPage > h1 {
-    font-size: 46px;
     margin: 10px 0 18px;
   }
   .settingsBody {

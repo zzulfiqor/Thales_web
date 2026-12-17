@@ -205,18 +205,6 @@ function Live({ handle, onSelect, preview }) {
               </button>
             </div>
           </div>
-          <div className="statGuide">
-            <h3>Setelah terhubung</h3>
-            <p>
-              <b>01</b> Tayangan 10 unggahan terbaru
-            </p>
-            <p>
-              <b>02</b> Suka, balasan, repost, dan kutipan
-            </p>
-            <p>
-              <b>03</b> Peringkat dan tautan ke unggahan
-            </p>
-          </div>
         </section>
       )}
     </>

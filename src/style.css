@@ -11,6 +11,11 @@
   --muted: #64645f;
   --gold: #934317;
   --panel: #fffcf5;
+  --page-title-size: clamp(42px, 5.5vw, 56px);
+  --status-review: #91400e;
+  --status-scheduled: #395775;
+  --status-sent: #21684d;
+  --status-inactive: #635d55;
   color-scheme: light;
   color: var(--fg);
   background: var(--base);
@@ -299,13 +304,26 @@ nav a[aria-current]:after {
   width: 3px;
   height: 3px;
 }
-.hero h1,
-.pageTitle h1 {
+.hero h1 {
   font:
     400 clamp(54px, 4.7vw, 76px)/1.09 "Instrument Serif",
     serif;
   letter-spacing: -1.45px;
   margin: 10px 0 9px;
+}
+.pageTitle h1,
+.calendarHeading h1,
+.settingsPage > h1,
+.statTitle h1 {
+  font:
+    400 var(--page-title-size) / 1.1 "Instrument Serif",
+    serif;
+  letter-spacing: -0.025em;
+}
+.calendarHeading h1 em,
+.settingsPage > h1 em,
+.statTitle h1 em {
+  color: var(--gold);
 }
 .hero em {
   color: var(--gold);
@@ -448,6 +466,7 @@ nav a[aria-current]:after {
 }
 .tabs [aria-pressed="true"] {
   color: var(--gold);
+  font-weight: 660;
 }
 .tabs [aria-pressed="true"]:after {
   content: "";
@@ -558,19 +577,19 @@ nav a[aria-current]:after {
 }
 .s0 {
   background: #fbe8ce;
-  color: #91400e;
+  color: var(--status-review);
 }
 .s1 {
   background: #e5ebf0;
-  color: #395775;
+  color: var(--status-scheduled);
 }
 .s2 {
   background: #dfece3;
-  color: #21684d;
+  color: var(--status-sent);
 }
 .s3 {
   background: #eeebe4;
-  color: #635d55;
+  color: var(--status-inactive);
 }
 .chev {
   color: #788393;
@@ -689,9 +708,6 @@ nav a[aria-current]:after {
 .pageTitle {
   margin-bottom: 33px;
 }
-.pageTitle h1 {
-  font-size: 54px;
-}
 .page > section > .rows {
   margin-top: 8px;
 }
@@ -779,6 +795,20 @@ textarea::placeholder {
 .prod span.gold {
   color: var(--gold);
   margin-top: 9px;
+}
+.prod .productPrice {
+  color: var(--fg);
+  font-weight: 580;
+  white-space: nowrap;
+}
+.prod .productMeta {
+  display: block;
+}
+.prod .catalogScore {
+  color: var(--muted);
+}
+.prod:hover .catalogScore {
+  color: var(--gold);
 }
 .draft {
   background: var(--panel);
@@ -1290,9 +1320,6 @@ details p {
   .pageTitle {
     margin-bottom: 24px;
   }
-  .pageTitle h1 {
-    font-size: 43px;
-  }
   .filters {
     gap: 9px;
   }
@@ -1619,8 +1646,20 @@ button .badge {
   width: 17px;
 }
 .notebook h2 {
-  margin-top: 20px;
+  margin-top: 15px;
+  font:
+    400 clamp(29px, 4vw, 38px) / 1.15 "Instrument Serif",
+    serif;
   color: var(--fg);
+}
+.notebook > svg {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 12px;
+  color: var(--gold);
+  background: #f2e7d8;
+  border-radius: 12px;
 }
 .notebook .link {
   margin-top: 20px;
@@ -1929,7 +1968,7 @@ body {
   min-height: 100vh;
   background-image: linear-gradient(
     transparent calc(100% - 1px),
-    rgb(66 98 128 / 11%) 0
+    rgb(66 98 128 / 5.5%) 0
   );
   background-size: 100% 32px;
 }
@@ -2348,11 +2387,11 @@ body {
   margin: 2px 0;
 }
 .alertItem .attention {
-  color: #944318;
+  color: var(--status-review);
   font-weight: 600;
 }
 .alertItem .success {
-  color: #33725e;
+  color: var(--status-sent);
   font-weight: 550;
 }
 .alertItem.unread {

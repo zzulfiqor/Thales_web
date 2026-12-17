@@ -10,15 +10,10 @@
   margin-bottom: 39px;
 }
 .calendarHeading h1 {
-  font:
-    400 56px/1.13 "Instrument Serif",
-    serif;
-  letter-spacing: -1.45px;
   margin-right: auto;
 }
 .calendarHeading em {
   position: relative;
-  color: #99461f;
 }
 .calendarHeading em:after {
   content: "";
@@ -238,7 +233,7 @@
   color: #a34c2d;
 }
 .dateCell.outside {
-  color: #a19d92;
+  color: #746e63;
 }
 .dateCell[aria-current="date"] .dayNumber {
   color: #a1411b;
@@ -397,7 +392,7 @@
   min-height: 86px;
   border: 0;
   border-radius: 5px;
-  --tone: #376080;
+  --tone: var(--status-scheduled);
 }
 .calEvent:hover {
   background: #efece252;
@@ -465,13 +460,13 @@
   margin-right: 8px;
 }
 .event0 {
-  --tone: #a25713;
+  --tone: var(--status-review);
 }
 .event2 {
-  --tone: #257458;
+  --tone: var(--status-sent);
 }
 .event3 {
-  --tone: #666667;
+  --tone: var(--status-inactive);
 }
 .eventArrow {
   color: #837e74;

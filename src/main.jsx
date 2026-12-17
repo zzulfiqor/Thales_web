@@ -518,7 +518,7 @@ function App() {
         <main className="container page">
           <header className="pageTitle">
             <h1>{label}</h1>
-            {pageAction}
+            {(page !== "draf" || data.drafts.length > 0) && pageAction}
           </header>
           {page === "produk" && <Catalog {...catalog} batch={batch} />}
           {page === "draf" && (

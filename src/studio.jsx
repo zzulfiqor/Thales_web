@@ -163,10 +163,15 @@ export function Catalog({ data, toggle, product, add, select, batch }) {
                 </span>
               )}
               <b>{p.name}</b>
-              <span>
-                {money(p.price)} · Komisi {p.fee}%
+              <span className="productMeta">
+                <strong className="productPrice">{money(p.price)}</strong>
+                {" · Komisi " + p.fee + "%"}
               </span>
-              <span className="gold">
+              <span
+                className={
+                  !picking && !select && score(p) ? "catalogScore" : "gold"
+                }
+              >
                 {picking
                   ? ids.includes(p.id)
                     ? "Dipilih"
