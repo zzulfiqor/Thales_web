@@ -42,7 +42,7 @@ Tab **Live** menampilkan hingga 10 unggahan terbaru dari akun yang sudah dihubun
 
 ### Cakupan skema Threads
 
-Lihat [hasil pemeriksaan skema dan langkah aktivasi integrasi](docs/SCHEMA-CHECK.md).
+Lihat [hasil pemeriksaan skema](docs/SCHEMA-CHECK.md) dan [cara menghubungkan Threads serta Shopee Affiliate](docs/INTEGRATIONS.md).
 
 ### Yang sudah bisa dicoba
 

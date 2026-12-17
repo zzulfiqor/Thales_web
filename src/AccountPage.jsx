@@ -14,6 +14,7 @@ import {
   Layers,
   Copy,
 } from "lucide-react";
+import ShopeeConnection, { vercelSettings } from "./ShopeeConnection";
 import { useThreads } from "./useThreads";
 import { ThreadsIcon } from "./ui";
 import {
@@ -30,6 +31,7 @@ const styles = [
   ["Seri", "Dua bagian", Layers],
 ];
 const results = {
+  ok: "Akun Threads berhasil terhubung.",
   cancelled: "Login dibatalkan. Pengaturanmu tetap sama.",
   closed: "Sesi Threads di browser ini sudah ditutup.",
   disabled: "Login Threads belum aktif di server.",
@@ -85,7 +87,10 @@ function Connection({ handle, useProfile, dirty }) {
                 >
                   Meta for Developers ↗
                 </a>{" "}
-                dan aktifkan izin threads_basic serta threads_manage_insights.
+                lalu buat aplikasi dengan use case Threads. Siapkan izin{" "}
+                <code>threads_basic</code> dan{" "}
+                <code>threads_manage_insights</code>. Jika aplikasi masih dalam
+                mode pengembangan, gunakan akun yang sudah diberi akses di Meta.
               </li>
               <li>Daftarkan alamat pengalihan ini.</li>
             </ol>
@@ -116,8 +121,14 @@ function Connection({ handle, useProfile, dirty }) {
             )}
             <ol start={3}>
               <li>
-                Di pengaturan proyek Vercel, isi <code>THREADS_APP_ID</code> dan{" "}
-                <code>THREADS_APP_SECRET</code>, lalu deploy ulang.
+                Di{" "}
+                <a href={vercelSettings} target="_blank" rel="noreferrer">
+                  Environment Variables di Vercel
+                </a>
+                , isi <code>THREADS_APP_ID</code> dan{" "}
+                <code>THREADS_APP_SECRET</code> dari aplikasi Threads untuk
+                Production. Simpan App Secret sebagai Secret, deploy ulang, lalu
+                pilih <b>Hubungkan Threads</b> setelah konfigurasi terdeteksi.
               </li>
             </ol>
             <small>
@@ -138,6 +149,9 @@ function Connection({ handle, useProfile, dirty }) {
           {accounts.map(({ id, username }) => (
             <div className="linkedProfile" key={id}>
               <b>@{username}</b>
+              <small>
+                ID integrasi <code>{id}</code>
+              </small>
               {username !== handle && (
                 <button
                   className="link"
@@ -328,6 +342,7 @@ export function AccountPage({ data, onSave, local }) {
             }
             dirty={changed}
           />
+          <ShopeeConnection />
         </aside>
       </div>
     </main>

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -89,11 +90,43 @@ test("Threads login is opt-in, checks state and never returns the token as profi
     THREADS_APP_ID: "",
     THREADS_APP_SECRET: "",
     THREADS_REDIRECT_URI: "",
+    SHOPEE_AFFILIATE_APP_ID: "",
+    SHOPEE_AFFILIATE_APP_SECRET: "",
+    THALES_OWNER_THREADS_ID: "",
   };
   assert.equal(JSON.parse((await invoke()).body).enabled, false);
+  assert.deepEqual(JSON.parse((await invoke("?shopee")).body), {
+    status: "unconfigured",
+  });
   process.env.THREADS_APP_ID = "123";
   process.env.THREADS_APP_SECRET = "mock-app-secret";
+  let denyShopee = false;
   const mock = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url === "https://open-api.affiliate.shopee.co.id/graphql") {
+      const header = options.headers.Authorization;
+      const timestamp = header.match(/Timestamp=(\d+)/)[1];
+      const signature = createHash("sha256")
+        .update("990" + timestamp + options.body + "shopee-mock-secret")
+        .digest("hex");
+      assert.equal(
+        header,
+        "SHA256 Credential=990, Timestamp=" +
+          timestamp +
+          ", Signature=" +
+          signature,
+      );
+      assert.match(options.body, /productOfferV2\(page: 1, limit: 1\)/);
+      assert.doesNotMatch(options.body, /shopee-mock-secret/);
+      return Response.json(
+        denyShopee
+          ? { errors: [{ message: "private error" }] }
+          : {
+              data: {
+                productOfferV2: { nodes: [{ productName: "private product" }] },
+              },
+            },
+      );
+    }
     if (url.endsWith("/oauth/access_token")) {
       if (options.body.get("code") === "second")
         return Response.json({ access_token: "second-token" });
@@ -193,6 +226,33 @@ test("Threads login is opt-in, checks state and never returns the token as profi
   assert.equal(posts[1].views, null);
   assert.equal(totals(posts).likes, null);
   assert.equal(totals(posts.slice(0, 1)).views, 0);
+  process.env.SHOPEE_AFFILIATE_APP_ID = "990";
+  process.env.SHOPEE_AFFILIATE_APP_SECRET = "shopee-mock-secret";
+  process.env.THALES_OWNER_THREADS_ID = "200";
+  const beforeShopee = mock.mock.calls.length;
+  assert.deepEqual(JSON.parse((await invoke("?shopee", "GET", session)).body), {
+    status: "ready",
+  });
+  assert.deepEqual(JSON.parse((await invoke("?shopee", "GET", second)).body), {
+    status: "owner_required",
+  });
+  assert.equal((await invoke("?shopee", "POST", second)).statusCode, 403);
+  assert.equal(
+    (await invoke("?shopee", "POST", session, "https://example.org"))
+      .statusCode,
+    403,
+  );
+  assert.equal(mock.mock.calls.length, beforeShopee);
+  assert.deepEqual(
+    JSON.parse((await invoke("?shopee", "POST", session)).body),
+    { status: "connected" },
+  );
+  denyShopee = true;
+  assert.deepEqual(
+    JSON.parse((await invoke("?shopee", "POST", session)).body),
+    { status: "rejected" },
+  );
+
   const disconnected = await invoke("?disconnect=431", "POST", both);
   assert.match(disconnected.headers["Set-Cookie"], /threads-431=.*Max-Age=0/);
   assert.equal(

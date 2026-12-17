@@ -1,4 +1,8 @@
 import {
+  checkShopeeAffiliate,
+  shopeeConnectionState,
+} from "../server/shopeeAffiliate.js";
+import {
   aiAvailable,
   readCaptionRequest,
   suggestCaption,
@@ -105,13 +109,19 @@ export default async function handler(req, res) {
     return json({ error: "method" }, 405);
   if (req.method === "POST" && req.headers.origin !== callback.origin)
     return json({ error: "origin" }, 403);
-  if (req.method === "POST" && params.has("disconnect")) {
+  const shopee = params.has("shopee");
+  if (req.method === "POST" && !shopee && params.has("disconnect")) {
     const id = params.get("disconnect");
     if (!validId(id)) return json({ error: "account" }, 400);
     res.setHeader("Set-Cookie", cookie(sessionCookie + id, "", 0));
     return redirect(RETURN + "?login=closed");
   }
   if (!enabled) {
+    if (shopee)
+      return json(
+        { status: shopeeConnectionState(new Map(), process.env) },
+        req.method === "POST" ? 403 : 200,
+      );
     if (req.method === "POST" && params.has("caption"))
       return json({ error: "unavailable" }, 503);
     if (req.method === "POST" || params.has("code") || params.has("error"))
@@ -121,7 +131,7 @@ export default async function handler(req, res) {
   const key = createHash("sha256")
     .update("thales:threads:session:" + app + ":" + secret)
     .digest();
-  if (req.method === "POST" && !params.has("caption")) {
+  if (req.method === "POST" && !shopee && !params.has("caption")) {
     if (!params.has("connect")) return json({ error: "action" }, 400);
     const state = randomBytes(32).toString("hex");
     res.setHeader("Set-Cookie", cookie(stateCookie, state, 600));
@@ -134,7 +144,11 @@ export default async function handler(req, res) {
     });
     return redirect("https://threads.com/oauth/authorize?" + query);
   }
-  if (req.method === "GET" && (params.has("code") || params.has("error"))) {
+  if (
+    !shopee &&
+    req.method === "GET" &&
+    (params.has("code") || params.has("error"))
+  ) {
     const state = read(req, stateCookie);
     const clear = cookie(stateCookie, "", 0);
     res.setHeader("Set-Cookie", clear);
@@ -181,6 +195,16 @@ export default async function handler(req, res) {
     if (!validId(id)) continue;
     const account = unseal(value, key);
     if (account?.id === id) sessions.set(id, account);
+  }
+  if (shopee) {
+    const status = shopeeConnectionState(sessions, process.env);
+    if (req.method === "GET" || status !== "ready")
+      return json({ status }, req.method === "GET" ? 200 : 403);
+    try {
+      return json({ status: await checkShopeeAffiliate(process.env) });
+    } catch {
+      return json({ status: "unavailable" }, 502);
+    }
   }
   const aiEnabled = aiAvailable(sessions, process.env);
   if (req.method === "POST") {

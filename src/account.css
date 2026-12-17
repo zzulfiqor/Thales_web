@@ -428,3 +428,19 @@
     flex-wrap: wrap;
   }
 }
+
+.shopeeConnection {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.shopeeConnection li {
+  overflow-wrap: anywhere;
+}
+.shopeeConnection > .btn {
+  margin-top: 12px;
+}
+.shopeeConnection li svg {
+  display: inline;
+  vertical-align: text-bottom;
+}
