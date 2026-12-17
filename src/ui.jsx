@@ -129,13 +129,13 @@ export function Carousel({ items, create, saved, toggle, product }) {
           ))}
         </div>
       </header>
-      <div className="feature" key={p.id}>
+      <div className="feature">
         <button
           className="featurePic"
           onClick={() => product(p)}
           aria-label={"Detail " + p.name}
         >
-          <Pic p={p} />
+          <Pic p={p} key={p.id} />
         </button>
         <button
           aria-pressed={saved.includes(p.id)}

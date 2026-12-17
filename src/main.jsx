@@ -20,6 +20,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/latin.css";
 import "@fontsource/instrument-serif/latin-italic.css";
 import "./style.css";
+import Miletus from "./Miletus";
 import { Calendar } from "./Calendar";
 import { AccountPage } from "./AccountPage";
 import { activeHandle } from "./account";
@@ -390,6 +391,7 @@ function App() {
       {page === "hari-ini" ? (
         <>
           <div className="hero">
+            <Miletus />
             <div className="container">
               <div className="date">
                 <Sun size={17} />
@@ -475,7 +477,7 @@ function App() {
         </main>
       )}
       {msg && (
-        <div role="status" className="toast">
+        <div role="status" className="toast" key={msg}>
           {msg}
         </div>
       )}

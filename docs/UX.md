@@ -34,6 +34,12 @@ Panel notifikasi menempel di bawah lonceng pada navbar yang tetap terlihat saat 
 - **Tandai semua dibaca** hanya mengubah penanda baca di browser. Konfirmasi publikasi tetap memerlukan ID unggahan. Perubahan status menjadi terkirim menghasilkan notifikasi baru.
 - Klik di luar panel, klik lonceng lagi, atau tekan Esc untuk menutup. Esc mengembalikan fokus ke tombol lonceng.
 
+## Gerakan dan aksesibilitas
+
+- Saat beranda dibuka, cahaya di ilustrasi Miletus, bintang dan pantulan air muncul sekali lalu berhenti dalam 3,45 detik. Di kalender, cahaya matahari memudar dalam 2,3 detik dan tidak diulang ketika memilih tanggal.
+- Peralihan Bulan dan Minggu menggeser penanda pilihan. Mengganti tanggal memperbarui agenda dengan transisi 160 milidetik. Saat mengganti produk, bingkai dan tombol simpan tetap di tempatnya.
+- Dengan pengaturan sistem untuk mengurangi gerakan (`prefers-reduced-motion: reduce`), ilustrasi tetap statis dan perubahan tampilan langsung terlihat. Teks, warna, ikon, dan status pilihan tetap tersedia.
+
 ## Alur uji
 
 1. **Siapkan beberapa draf.** Buka Produk, klik Pilih banyak dan pilih dua produk. Buat draf. Ulangi pilihan yang sama. Pastikan tulisan lama tetap ada dan kalender belum berubah.
@@ -43,6 +49,7 @@ Panel notifikasi menempel di bawah lonceng pada navbar yang tetap terlihat saat 
 5. **Gunakan kembali tulisan.** Buka item terkirim di Riwayat dan salin ke draf baru. Perubahan pada salinan tidak mengubah catatan lama.
 6. **Periksa notifikasi.** Dengan data contoh, tandai semua dibaca. Segarkan halaman dan pastikan tanda pada lonceng hilang, sementara rak kayu tetap perlu dicek. Konfirmasi unggahan dan pastikan notifikasi baru muncul.
 7. **Uji posisi panel.** Buka lonceng sebelum dan sesudah menggulir. Pastikan panel sejajar dengan tepi bawah navbar, penunjuk mengarah ke lonceng dan tidak ada bagian yang keluar dari layar.
+8. **Uji gerakan.** Ganti foto rekomendasi, simpan produk, buka kalender, ganti tampilan, dan pilih tanggal. Periksa bahwa animasi berhenti sendiri. Aktifkan pengurangan gerakan dan ulangi alur untuk memastikan semua kontrol tetap bekerja tanpa animasi.
 
 ## Batas dan pengujian lanjutan
 

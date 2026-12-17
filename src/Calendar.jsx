@@ -23,6 +23,7 @@ import {
   freeTimes,
 } from "./calendarModel.js";
 import "./calendar.css";
+import Miletus from "./Miletus";
 
 const shortDay = { day: "numeric", month: "short" };
 const clock = (time) => time.replace(":", ".");
@@ -58,6 +59,7 @@ function CalendarSheet({ data, day, setDay, weekly, days, products }) {
   return (
     <section className="sheet" aria-label="Pilih tanggal">
       <div className="print">
+        <Miletus compact />
         <div className="binder" aria-hidden="true">
           <i />
           <i />
@@ -255,7 +257,7 @@ function DaySchedule({ data, rows, products, day, create, detail, advance }) {
         </div>
       </header>
       {rows.length ? (
-        <div className="dayEvents">
+        <div className="dayEvents" key={day}>
           {rows.map((item, index) => (
             <React.Fragment key={item.id}>
               {marker === index && now}
@@ -270,7 +272,7 @@ function DaySchedule({ data, rows, products, day, create, detail, advance }) {
           {today && marker === -1 && now}
         </div>
       ) : (
-        <div className="dayEmpty">
+        <div className="dayEmpty" key={day}>
           <CalendarOff size={26} />
           <h3>{past ? "Tidak ada unggahan" : "Belum ada jadwal"}</h3>
           <p>

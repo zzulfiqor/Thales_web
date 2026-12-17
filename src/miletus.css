@@ -1,0 +1,130 @@
+.miletus {
+  --x: 50%;
+  --y: 53%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  background: url("/miletus.webp") var(--x) var(--y) / var(--crop, cover)
+    no-repeat;
+}
+.miletus svg {
+  display: none;
+}
+.hero .miletus {
+  max-width: 1780px;
+  margin: auto;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 25%,
+    black 96%,
+    transparent
+  );
+}
+.print .miletus {
+  --y: 54%;
+  border-radius: inherit;
+}
+.print .miletus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0a101b8a, transparent 62%);
+}
+
+@media (max-width: 1210px) {
+  .hero .miletus {
+    --x: 54%;
+    --y: 52%;
+  }
+}
+@media (max-width: 940px) {
+  .hero .miletus {
+    --x: 52%;
+    --y: 50%;
+  }
+}
+@media (max-width: 680px) {
+  .hero .miletus {
+    --x: 76%;
+    --y: 49%;
+    --crop: auto 225px;
+    --art-width: 675px;
+    inset: -44px 0 auto;
+    height: 209px;
+    margin: 0;
+    mask-image: linear-gradient(0deg, transparent, #000 36%);
+  }
+}
+@media (max-width: 410px) {
+  .hero .miletus {
+    --x: 73%;
+    --y: 50%;
+  }
+}
+
+/* Match background-size: cover without resizing or moving the artwork. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (width: 1cqh) {
+    .miletus svg {
+      display: block;
+      position: absolute;
+      width: var(--art-width, max(100%, 300cqh));
+      height: auto;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+      stroke-width: initial;
+    }
+    .afterglow,
+    .starlight,
+    .glint {
+      opacity: 0;
+    }
+    .afterglow {
+      animation: sunset 3.2s ease-in-out;
+    }
+    .print .afterglow {
+      animation-duration: 2.3s;
+    }
+    .starlight {
+      animation: starlight 1.35s ease-in-out 0.18s;
+    }
+    .starlight + .starlight {
+      animation-delay: 1.3s;
+    }
+    .glint {
+      animation: ripple 1.7s ease-in-out 0.4s;
+    }
+    .glint:nth-child(2) {
+      animation-delay: 1.05s;
+    }
+    .glint:nth-child(3) {
+      animation-delay: 1.75s;
+    }
+  }
+}
+@keyframes sunset {
+  45% {
+    opacity: 0.29;
+  }
+}
+@keyframes starlight {
+  45% {
+    opacity: 0.92;
+  }
+}
+@keyframes ripple {
+  from {
+    transform: translateX(-5px);
+  }
+  48% {
+    opacity: 0.76;
+  }
+  to {
+    transform: translateX(5px);
+  }
+}

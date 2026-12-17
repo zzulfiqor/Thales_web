@@ -274,24 +274,11 @@ nav a[aria-current]:after {
   isolation: isolate;
   overflow: hidden;
 }
-.hero:before,
 .hero:after {
   position: absolute;
   inset: 0;
   content: "";
   z-index: -1;
-}
-.hero:before {
-  background: url("/miletus.webp") center 53% / cover no-repeat;
-  max-width: 1780px;
-  margin: auto;
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 25%,
-    black 96%,
-    transparent
-  );
 }
 .hero:after {
   background:
@@ -598,7 +585,6 @@ nav a[aria-current]:after {
 .feature {
   position: relative;
   margin-top: 23px;
-  animation: appear 0.25s ease;
 }
 .featurePic,
 .prod {
@@ -621,7 +607,7 @@ nav a[aria-current]:after {
   transform: scale(1.035);
 }
 .pic:before {
-  transition: transform 0.35s ease;
+  transition: transform 0.26s ease;
 }
 .fav {
   position: absolute;
@@ -1019,9 +1005,6 @@ details p {
   .tabs button {
     gap: 5px;
   }
-  .hero:before {
-    background-position: 54% 52%;
-  }
   .row time {
     width: 46px;
   }
@@ -1160,9 +1143,6 @@ details p {
   .hero h1 {
     font-size: 51px;
   }
-  .hero:before {
-    background-position: 52% 50%;
-  }
   .hero .container {
     padding: 37px 0 45px;
   }
@@ -1177,12 +1157,6 @@ details p {
   }
 }
 @media (max-width: 680px) {
-  .hero:before {
-    background-position: 76% 49%;
-    background-size: auto 225px;
-    height: 197px;
-    mask-image: linear-gradient(0deg, transparent, #000 40%);
-  }
   .hero:after {
     background:
       linear-gradient(0deg, var(--base) 0%, transparent 45%),
@@ -1457,23 +1431,17 @@ details p {
   .bar .brand img {
     width: 91px;
   }
-  .hero:before {
-    background-position: 73% 50%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
     animation: none !important;
     transition: none !important;
   }
 }
 @media (max-width: 680px) {
-  .hero:before {
-    inset: -44px 0 auto;
-    height: 209px;
-    margin: 0;
-    mask-image: linear-gradient(0deg, transparent, #000 36%);
-  }
   .hero:after {
     background:
       linear-gradient(0deg, var(--base), transparent 52%),
@@ -2473,5 +2441,66 @@ body {
   }
   .threadform .summary b {
     display: block;
+  }
+}
+
+/* Short responses to input. Keep text, focus and click targets in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: notifyIn 0.18s ease-out;
+  }
+  .spot .featurePic .pic {
+    animation: photoIn 0.21s ease-out;
+  }
+  .fav svg,
+  .btn .lucide-bookmark {
+    transition:
+      scale 0.21s cubic-bezier(0.2, 1.7, 0.5, 1),
+      fill 0.14s ease;
+  }
+  .fav[aria-pressed="false"] svg,
+  .btn[aria-pressed="false"] .lucide-bookmark {
+    fill: transparent;
+  }
+  .fav[aria-pressed="true"] svg,
+  .btn[aria-pressed="true"] .lucide-bookmark {
+    fill: currentColor;
+  }
+  .fav:active svg,
+  .btn:active .lucide-bookmark {
+    scale: 0.76;
+    transition-duration: 45ms;
+  }
+  .bar nav a[aria-current]::after,
+  .tabs [aria-pressed="true"]::after {
+    animation: markActive 0.17s ease-out;
+  }
+  @media (hover: hover) {
+    .row .chev,
+    .row .eventArrow {
+      transition: translate 0.16s ease-out;
+    }
+    .row:hover .chev,
+    .row:hover .eventArrow {
+      translate: 2px 0;
+    }
+  }
+}
+@keyframes notifyIn {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+@keyframes photoIn {
+  from {
+    opacity: 0.7;
+    scale: 1.016;
+  }
+}
+@keyframes markActive {
+  from {
+    scale: 0.45 1;
+    opacity: 0.5;
   }
 }
