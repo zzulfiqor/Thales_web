@@ -1,4 +1,5 @@
-import React, { useRef, useState, useMemo } from "react";
+import { copyMonth, turnMonth } from "./pageTurn";
+import React, { useLayoutEffect, useRef, useState, useMemo } from "react";
 import {
   CalendarDays,
   CalendarRange,
@@ -31,64 +32,29 @@ function CalendarSheet({ data, day, setDay, weekly, days, products }) {
   const dates = calendarDates(day, weekly);
   const grid = useRef(null);
   const layer = useRef(null);
-  const turn = useRef(null);
+  const pending = useRef(null);
   function choose(next) {
-    turn.current?.cancel();
-    if (
+    const turning =
       !weekly &&
       next.slice(0, 7) !== day.slice(0, 7) &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      grid.current.animate
-    ) {
-      // The inert copy preserves the old page. Only the real grid receives focus.
-      const old = grid.current.cloneNode(true);
-      old.querySelectorAll("[data-date]").forEach((cell) => {
-        if (cell.getAttribute("aria-pressed") === "true")
-          cell.classList.add("wasSelected");
-        for (const attribute of [
-          "data-date",
-          "aria-pressed",
-          "aria-label",
-          "tabindex",
-        ])
-          cell.removeAttribute(attribute);
-      });
-      layer.current.replaceChildren(old);
-      const forward = next > day;
-      layer.current.style.zIndex = forward ? "1" : "-1";
-      const page = forward ? old : grid.current;
-      const animation = page.animate(
-        [
-          {
-            transform: "perspective(1600px) rotateX(0deg)",
-            filter: "brightness(1)",
-          },
-          {
-            transform: "perspective(1600px) rotateX(52deg)",
-            filter: "brightness(.91)",
-            boxShadow: "0 12px 24px #40322233",
-            offset: 0.68,
-          },
-          {
-            transform: "perspective(1600px) rotateX(90deg)",
-            filter: "brightness(.78)",
-          },
-        ],
-        {
-          duration: 360,
-          easing: "cubic-bezier(.3,.05,.35,1)",
-          direction: forward ? "normal" : "reverse",
-        },
-      );
-      turn.current = animation;
-      animation.onfinish = animation.oncancel = () => {
-        if (turn.current !== animation) return;
-        turn.current = null;
-        old.remove();
-      };
-    }
+      CSS.supports("clip-path", 'path("M0 0 H1 V1 Z")');
+    pending.current = turning
+      ? { previous: copyMonth(grid.current), forward: next > day }
+      : null;
     setDay(next);
   }
+  useLayoutEffect(() => {
+    const change = pending.current;
+    pending.current = null;
+    if (!weekly && change)
+      return turnMonth(
+        grid.current,
+        layer.current,
+        change.previous,
+        change.forward,
+      );
+  }, [day, weekly]);
   const spansYears = weekly && dates[0].slice(0, 4) !== dates[6].slice(0, 4);
   const bookedWeeks = new Set(
     dates.flatMap((date, i) => (days.has(date) ? [Math.floor(i / 7)] : [])),

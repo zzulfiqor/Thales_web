@@ -1,3 +1,4 @@
+import { foldGeometry } from "../src/pageTurn.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -46,4 +47,35 @@ test("day shortcuts never suggest the past, another date, occupied hours, full o
   assert.deepEqual(freeTimes(data, data.day), []);
   data.posts.at(-1).state = 3;
   assert.deepEqual(freeTimes(data, data.day), ["20:30", "21:30"]);
+});
+
+test("a turning page peels from the right corner and closes at the binding", () => {
+  for (const [w, h] of [
+    [320, 250],
+    [390, 358],
+    [648, 430],
+    [648, 503],
+  ]) {
+    let last = foldGeometry(w, h, 0);
+    assert.ok(last.left > h);
+    assert.equal(last.right, h);
+    for (let step = 1; step <= 100; step++) {
+      const fold = foldGeometry(w, h, step / 100);
+      assert.ok(fold.left <= last.left && fold.right <= last.right);
+      assert.ok(fold.right <= fold.left);
+      const [a, b, c, d, tx, ty] = fold.reflection;
+      assert.ok(a * d - b * c < 0);
+      // Mirroring must leave both ends of the crease anchored.
+      for (const [x, y] of [
+        [0, fold.left],
+        [w, fold.right],
+      ]) {
+        assert.ok(Math.abs(a * x + c * y + tx - x) < 1e-6);
+        assert.ok(Math.abs(b * x + d * y + ty - y) < 1e-6);
+      }
+      last = fold;
+    }
+    assert.equal(last.left, 0);
+    assert.equal(last.right, 0);
+  }
 });
