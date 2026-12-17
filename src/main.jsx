@@ -70,6 +70,36 @@ function getPage() {
     ) || links[0]
   );
 }
+function Brand({ onClick }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <a href="#hari-ini" onClick={onClick} className="brand">
+      <span className="brandArtwork">
+        <img src={logo} alt="Thales" onLoad={() => setLoaded(true)} />
+        <svg
+          className={loaded ? "brandCompass is-ready" : "brandCompass"}
+          viewBox="0 0 194 217"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <ellipse
+            cx="103"
+            cy="111.5"
+            rx="61.8"
+            ry="62.8"
+            fill="none"
+            stroke="#f7f7f9"
+            strokeWidth="25.5"
+          />
+          <g className="brandNeedle">
+            <path d="M3 142 191 84" stroke="#0c1119" strokeWidth="20" />
+            <path d="M16 137 97 98 190 85 108 125Z" fill="#f5bf63" />
+          </g>
+        </svg>
+      </span>
+    </a>
+  );
+}
 function App() {
   const [workspace, write] = useState(() => {
     try {
@@ -345,9 +375,7 @@ function App() {
           >
             <Menu />
           </button>
-          <a href="#hari-ini" onClick={() => menu(false)} className="brand">
-            <img src={logo} alt="Thales" />
-          </a>
+          <Brand onClick={() => menu(false)} />
           <nav className={mobile ? "show" : ""}>
             {nav}
             <a
