@@ -9,6 +9,7 @@ import {
   ChartNoAxesCombined,
   ChevronDown,
   Files,
+  FileUp,
   Settings2,
   Plus,
   Sun,
@@ -36,6 +37,7 @@ import {
 } from "./account";
 import "./account.css";
 import Notifications from "./Notifications";
+import ProductImport from "./ProductImport";
 import logo from "../docs/assets/thales-logo-dark.png";
 import {
   seed,
@@ -45,6 +47,9 @@ import {
   loadWorkspace,
   batchDrafts,
   makeDraft,
+  makeSeries,
+  productIds,
+  entryTitle,
   score,
   fmt,
 } from "./data";
@@ -196,6 +201,30 @@ function App() {
           : ""),
     );
   }
+  function series(items) {
+    const draft = makeSeries(data, items);
+    create(items[0], draft.day, draft);
+  }
+  function importProducts(items) {
+    set((prev) => {
+      const urls = new Set(prev.products.map((p) => p.url));
+      const keys = new Set(prev.products.map((p) => p.sourceKey));
+      const firstId =
+        Math.max(Date.now(), ...prev.products.map((p) => p.id)) + 1;
+      const added = items.filter(
+        (p) => !urls.has(p.url) && !keys.has(p.sourceKey),
+      );
+      return {
+        ...prev,
+        products: [
+          ...added.map((p, i) => ({ ...p, id: firstId + i })),
+          ...prev.products,
+        ],
+      };
+    });
+    close();
+    notify("Impor katalog selesai");
+  }
   function flip() {
     set({ ...data, paused: !data.paused });
     close();
@@ -272,12 +301,17 @@ function App() {
     );
   }
   function duplicate(d) {
-    const copy = makeDraft(
-      data,
-      data.products.find((p) => p.id === d.pid),
-      data.day,
-      [...d.parts],
-    );
+    const copy = d.pids
+      ? makeSeries(
+          data,
+          d.pids.map((id) => data.products.find((p) => p.id === id)),
+        )
+      : makeDraft(
+          data,
+          data.products.find((p) => p.id === d.pid),
+          data.day,
+        );
+    copy.parts = [...d.parts];
     keep(copy);
     resume(copy);
   }
@@ -308,7 +342,15 @@ function App() {
     setDay(day);
   }
   function schedule(d) {
-    const post = { ...d, state: 1, ref: "", handle: activeHandle(data) };
+    const post = {
+      ...d,
+      state: 1,
+      ref: "",
+      handle: activeHandle(data),
+      productSnapshot: productIds(d).map((id) =>
+        data.products.find((p) => p.id === id),
+      ),
+    };
     set({
       ...data,
       posts: [...data.posts, post],
@@ -341,10 +383,18 @@ function App() {
   );
   const pageAction =
     page === "produk" ? (
-      <button className="btn primary" onClick={add}>
-        <Plus />
-        Tambah produk
-      </button>
+      <div className="batchActions">
+        <button
+          className="btn"
+          onClick={() => open({ type: "import", title: "Impor produk" })}
+        >
+          <FileUp /> Impor produk
+        </button>
+        <button className="btn primary" onClick={add}>
+          <Plus />
+          Tambah produk
+        </button>
+      </div>
     ) : (
       cta
     );
@@ -548,7 +598,9 @@ function App() {
             <h1>{label}</h1>
             {(page !== "draf" || data.drafts.length > 0) && pageAction}
           </header>
-          {page === "produk" && <Catalog {...catalog} batch={batch} />}
+          {page === "produk" && (
+            <Catalog {...catalog} batch={batch} series={series} />
+          )}
           {page === "draf" && (
             <Drafts
               {...{ data, resume, duplicate, create }}
@@ -581,6 +633,9 @@ function App() {
               }}
             />
           )}
+          {modal.type === "import" && (
+            <ProductImport products={data.products} save={importProducts} />
+          )}
           {modal.type === "detail" && (
             <Detail item={modal.item} {...{ data, update, duplicate }} />
           )}
@@ -604,8 +659,11 @@ function App() {
           {modal.type === "discard" && (
             <div className="stack">
               <p>
-                {data.products.find((p) => p.id === modal.draft.pid)?.name} ·{" "}
-                {modal.draft.parts.length} bagian. Jadwal yang sudah dibuat
+                {entryTitle(
+                  modal.draft,
+                  data.products.find((p) => p.id === modal.draft.pid),
+                )}{" "}
+                · {modal.draft.parts.length} bagian. Jadwal yang sudah dibuat
                 tidak akan berubah.
               </p>
               <div className="actions">

@@ -14,7 +14,7 @@ import {
   Pause,
   Sun,
 } from "lucide-react";
-import { fmt, offset, dayLimit, status } from "./data";
+import { fmt, offset, dayLimit, status, entryTitle } from "./data";
 import { activeHandle, postHandle } from "./account";
 import { Pic } from "./ui";
 import {
@@ -216,7 +216,7 @@ function Event({ data, item, product, detail }) {
       </span>
       <Pic p={product} />
       <span className="calCopy">
-        <b>{product.name}</b>
+        <b>{entryTitle(item, product)}</b>
         <small className="eventSnippet">{item.parts[0]}</small>
         <span className="eventDetails">
           <span>

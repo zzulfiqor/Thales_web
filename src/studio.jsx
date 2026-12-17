@@ -1,3 +1,4 @@
+import CaptionSuggestion from "./CaptionSuggestion";
 import { activeHandle, postHandle } from "./account";
 import React, { useState, useRef } from "react";
 import {
@@ -25,16 +26,19 @@ import {
   conflict,
   slots,
   templates,
-  renderParts,
+  entryTexts,
+  entryTitle,
+  productIds,
   lengthOf,
   commission,
   score,
   fmt,
 } from "./data";
 
-export function Catalog({ data, toggle, product, add, select, batch }) {
+export function Catalog({ data, toggle, product, add, select, batch, series }) {
   const [picking, pick] = useState(false),
     [ids, choose] = useState([]);
+  const picked = () => ids.map((id) => data.products.find((p) => p.id === id));
   function mark(id) {
     choose(ids.includes(id) ? ids.filter((n) => n !== id) : [...ids, id]);
   }
@@ -125,7 +129,9 @@ export function Catalog({ data, toggle, product, add, select, batch }) {
       </div>
       {picking && (
         <div className="batch">
-          <span>{ids.length} dipilih</span>
+          <span>
+            {ids.length} dipilih{series && <small>2–7 produk per seri</small>}
+          </span>
           <button
             className="link"
             onClick={() =>
@@ -134,15 +140,25 @@ export function Catalog({ data, toggle, product, add, select, batch }) {
           >
             Pilih semua hasil
           </button>
-          <button
-            className="btn primary"
-            disabled={!ids.length}
-            onClick={() =>
-              batch(ids.map((id) => data.products.find((p) => p.id === id)))
-            }
-          >
-            Buat draf
-          </button>
+          <div className="batchActions">
+            {series && (
+              <button
+                className="btn"
+                disabled={ids.length < 2 || ids.length > 7}
+                title="Pilih 2–7 produk untuk satu seri"
+                onClick={() => series(picked())}
+              >
+                Buat satu seri
+              </button>
+            )}
+            <button
+              className="btn primary"
+              disabled={!ids.length}
+              onClick={() => batch(picked())}
+            >
+              Buat draf
+            </button>
+          </div>
         </div>
       )}
       <div className="grid">
@@ -312,7 +328,7 @@ export function Drafts({ data, resume, duplicate, create, remove }) {
   const rows = data.drafts
     .map((d) => ({ ...d, p: data.products.find((p) => p.id === d.pid) }))
     .filter((d) =>
-      [d.p.name, ...d.parts]
+      [entryTitle(d, d.p), ...d.parts]
         .join(" ")
         .toLowerCase()
         .includes(q.toLowerCase().trim()),
@@ -359,7 +375,7 @@ export function Drafts({ data, resume, duplicate, create, remove }) {
           <button className="draftbtn" onClick={() => resume(d)}>
             <Pic p={d.p} />
             <span className="pinfo">
-              <b>{d.p.name}</b>
+              <b>{entryTitle(d, d.p)}</b>
               <small className="snippet">
                 {d.parts.length} bagian · {d.parts[0] || "Belum ada teks"}
               </small>
@@ -409,15 +425,15 @@ function CopyText({ text }) {
     </button>
   );
 }
-function Preview({ p, parts }) {
+function Preview({ texts }) {
   return (
     <div>
-      {renderParts(p, parts).map((text, i) => (
+      {texts.map((text, i) => (
         <div key={i} className="reviewPart">
           <p>{text}</p>
           <div className="btwn">
             <small>
-              {i + 1}/{parts.length} · {lengthOf(text)} karakter
+              {i + 1}/{texts.length} · {lengthOf(text)} karakter
             </small>
             <CopyText text={text} />
           </div>
@@ -456,7 +472,7 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
     [undo, remember] = useState(null),
     [custom, reveal] = useState(false);
   const box = useRef(null);
-  const texts = renderParts(p, d.parts);
+  const texts = entryTexts(data, d);
   const blocked = conflict(data, d);
   const invalid = d.parts.some(
     (part, i) => !part.trim() || lengthOf(texts[i]) > 500,
@@ -491,39 +507,52 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
       <div className="summary">
         <Pic p={p} />
         <div>
-          <b>{p.name}</b>
+          <b>{entryTitle(d, p)}</b>
           <small>
-            {money(p.price)} · Komisi {p.fee}%
+            {d.pids
+              ? "Satu produk per balasan"
+              : money(p.price) + " · Komisi " + p.fee + "%"}
           </small>
         </div>
         <Channel handle={activeHandle(data)} />
       </div>
       {!preview ? (
         <>
-          <div className="formats">
-            <span>Templat</span>
-            {templates(p).map(([label, ...parts]) => (
-              <button
-                key={label}
-                aria-pressed={JSON.stringify(parts) === JSON.stringify(d.parts)}
-                onClick={() => replace(parts, 0)}
-              >
-                {label}
-              </button>
-            ))}
-            {undo && (
-              <button
-                onClick={() => {
-                  change({ parts: undo });
-                  remember(null);
-                }}
-                title="Urungkan perubahan struktur atau templat"
-                aria-label="Urungkan"
-              >
-                <Undo2 size={15} />
-              </button>
-            )}
-          </div>
+          {!d.pids && (
+            <div className="formats">
+              <span>Templat</span>
+              {templates(p).map(([label, ...parts]) => (
+                <button
+                  key={label}
+                  aria-pressed={
+                    JSON.stringify(parts) === JSON.stringify(d.parts)
+                  }
+                  onClick={() => replace(parts, 0)}
+                >
+                  {label}
+                </button>
+              ))}
+              {undo && (
+                <button
+                  onClick={() => {
+                    change({ parts: undo });
+                    remember(null);
+                  }}
+                  title="Urungkan perubahan struktur atau templat"
+                  aria-label="Urungkan"
+                >
+                  <Undo2 size={15} />
+                </button>
+              )}
+            </div>
+          )}
+          {!d.pids && (
+            <CaptionSuggestion
+              product={p}
+              count={d.parts.length}
+              apply={(parts) => replace(parts, 0)}
+            />
+          )}
           <div className="parts">
             {d.parts.map((part, i) => (
               <div className="threadpart" key={i}>
@@ -532,7 +561,7 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
                   <div className="btwn">
                     <b>{i ? "Balasan " + i : "Pembuka"}</b>
                     <div className="tools">
-                      {d.parts.length > 1 && (
+                      {d.parts.length > 1 && !d.pids && (
                         <>
                           <button
                             disabled={!i}
@@ -586,23 +615,25 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
                       });
                     }}
                   />
-                  {i === d.parts.length - 1 && (
+                  {(d.pids ? i > 0 : i === d.parts.length - 1) && (
                     <small>
                       Harga, tautan, dan keterangan afiliasi ikut dihitung di
-                      bagian terakhir.
+                      bagian ini.
                     </small>
                   )}
                 </div>
               </div>
             ))}
           </div>
-          <button
-            className="link"
-            onClick={() => replace([...d.parts, ""], d.parts.length)}
-          >
-            <Plus size={16} />
-            Tambah balasan
-          </button>
+          {!d.pids && (
+            <button
+              className="link"
+              onClick={() => replace([...d.parts, ""], d.parts.length)}
+            >
+              <Plus size={16} />
+              Tambah balasan
+            </button>
+          )}
           {invalid && (
             <small role="alert" className="error">
               Isi setiap bagian dengan maksimal 500 karakter termasuk keterangan
@@ -613,7 +644,7 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
       ) : (
         <div className="post">
           <h3>Pratinjau Threads</h3>
-          <Preview p={p} parts={d.parts} />
+          <Preview texts={texts} />
         </div>
       )}
       <div className="picktime">
@@ -654,7 +685,7 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
         )}
         <Suggestions
           data={data}
-          pid={p.id}
+          pid={productIds(d)}
           day={d.day}
           time={d.time}
           choose={change}
@@ -727,7 +758,7 @@ export function Detail({ item, data, update, duplicate }) {
     [error, warn] = useState("");
   const p = data.products.find((p) => p.id === item.pid);
   function reschedule() {
-    const reason = conflict(data, { day: date, time, pid: item.pid }, item.id);
+    const reason = conflict(data, { ...item, day: date, time }, item.id);
     if (reason) return warn(reason);
     update({ ...item, day: date, time }, "Jadwal diubah");
   }
@@ -736,7 +767,7 @@ export function Detail({ item, data, update, duplicate }) {
       <div className="summary">
         <Pic p={p} />
         <div>
-          <b>{p.name}</b>
+          <b>{entryTitle(item, p)}</b>
           <small>
             {fmt(item.day)} · {item.time} WIB
           </small>
@@ -747,7 +778,7 @@ export function Detail({ item, data, update, duplicate }) {
           <Channel handle={postHandle(item)} />
           <Badge {...{ item, paused: data.paused }} />
         </div>
-        <Preview p={p} parts={item.parts} />
+        <Preview texts={entryTexts(data, item)} />
       </div>
       {item.state === 0 && (
         <>
@@ -823,7 +854,13 @@ export function Detail({ item, data, update, duplicate }) {
               </label>
             </div>
             <Suggestions
-              {...{ data, pid: item.pid, day: date, time, ignoreId: item.id }}
+              {...{
+                data,
+                pid: productIds(item),
+                day: date,
+                time,
+                ignoreId: item.id,
+              }}
               choose={(v) => {
                 setDate(v.day);
                 setTime(v.time);

@@ -222,10 +222,43 @@ export const renderParts = (p, parts) =>
   parts.map((text, i) =>
     i === parts.length - 1 ? finalText(p, text) : text.trim(),
   );
+export const productIds = (entry) => entry.pids || [entry.pid];
+export const entryTitle = (entry, product) =>
+  entry.pids ? "Seri · " + entry.pids.length + " produk" : product.name;
+export function entryTexts(data, entry) {
+  const products =
+    entry.productSnapshot ||
+    productIds(entry).map((id) =>
+      data.products.find((product) => product.id === id),
+    );
+  if (!entry.pids) return renderParts(products[0], entry.parts);
+  return entry.parts.map((text, index) =>
+    index === 0 ? text.trim() : finalText(products[index - 1], text),
+  );
+}
+export function makeSeries(data, products) {
+  const pids = products.map((p) => p.id);
+  const parts = [
+    "Lagi cari rekomendasi? Ini " +
+      products.length +
+      " produk yang bisa kamu pertimbangkan.",
+    ...products.map((p, i) =>
+      [i + 1 + ". " + p.name, p.tip].filter(Boolean).join("\n\n"),
+    ),
+  ];
+  return {
+    id: crypto.randomUUID(),
+    pid: pids[0],
+    pids,
+    parts,
+    ...(slots(data, pids, data.day)[0] || { day: data.day, time: "" }),
+  };
+}
 export const lengthOf = (text) => Array.from(text).length;
 export const dayLimit = 5;
 export function conflict(data, slot, ignoreId) {
-  const { pid, day, time } = slot;
+  const { day, time } = slot;
+  const ids = productIds(slot);
   if (!day || !time || day + time <= data.day + data.now)
     return "Pilih waktu setelah jam simulasi.";
   const active = data.posts.filter((i) => i.id !== ignoreId && i.state !== 3);
@@ -235,7 +268,7 @@ export function conflict(data, slot, ignoreId) {
   if (today.some((i) => i.time === time)) return "Jam ini sudah terisi.";
   const near = active.find(
     (i) =>
-      i.pid === pid &&
+      productIds(i).some((id) => ids.includes(id)) &&
       Math.abs(
         Date.parse(day + "T" + time + "Z") -
           Date.parse(i.day + "T" + i.time + "Z"),
@@ -265,7 +298,13 @@ export function slots(data, pid, start, ignoreId) {
       "20:30",
       "21:30",
     ]) {
-      if (!conflict(data, { pid, day, time }, ignoreId))
+      if (
+        !conflict(
+          data,
+          Array.isArray(pid) ? { pids: pid, day, time } : { pid, day, time },
+          ignoreId,
+        )
+      )
         result.push({ day, time });
       if (result.length === 3) break;
     }
@@ -289,7 +328,7 @@ export function makeDraft(data, p, day, parts) {
 // Suggest distinct times within this selection without reserving real calendar slots.
 export function batchDrafts(data, items) {
   const plan = { ...data, posts: [...data.posts] };
-  const selected = new Set(data.drafts.map((d) => d.pid));
+  const selected = new Set(data.drafts.flatMap(productIds));
   const drafts = [];
   for (const p of items) {
     if (selected.has(p.id)) continue;

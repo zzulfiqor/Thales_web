@@ -1,3 +1,4 @@
+import { entryTitle } from "./data";
 import React, { useState, useRef, useEffect } from "react";
 import {
   X,
@@ -225,7 +226,7 @@ export function List({ data, rows, detail, dates = false, timeline = false }) {
               </time>
               <Pic p={p} />
               <span className="pinfo">
-                <b>{p.name}</b>
+                <b>{entryTitle(item, p)}</b>
                 <small className="snippet">
                   {postHandle(item) !== activeHandle(data) && (
                     <span>@{postHandle(item)} · </span>

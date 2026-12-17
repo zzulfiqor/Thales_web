@@ -1,4 +1,9 @@
 import {
+  aiAvailable,
+  readCaptionRequest,
+  suggestCaption,
+} from "../server/workersAi.js";
+import {
   createCipheriv,
   createDecipheriv,
   createHash,
@@ -107,6 +112,8 @@ export default async function handler(req, res) {
     return redirect(RETURN + "?login=closed");
   }
   if (!enabled) {
+    if (req.method === "POST" && params.has("caption"))
+      return json({ error: "unavailable" }, 503);
     if (req.method === "POST" || params.has("code") || params.has("error"))
       return redirect(RETURN + "?login=disabled");
     return json({ enabled: false });
@@ -114,7 +121,7 @@ export default async function handler(req, res) {
   const key = createHash("sha256")
     .update("thales:threads:session:" + app + ":" + secret)
     .digest();
-  if (req.method === "POST") {
+  if (req.method === "POST" && !params.has("caption")) {
     if (!params.has("connect")) return json({ error: "action" }, 400);
     const state = randomBytes(32).toString("hex");
     res.setHeader("Set-Cookie", cookie(stateCookie, state, 600));
@@ -127,7 +134,7 @@ export default async function handler(req, res) {
     });
     return redirect("https://threads.com/oauth/authorize?" + query);
   }
-  if (params.has("code") || params.has("error")) {
+  if (req.method === "GET" && (params.has("code") || params.has("error"))) {
     const state = read(req, stateCookie);
     const clear = cookie(stateCookie, "", 0);
     res.setHeader("Set-Cookie", clear);
@@ -175,9 +182,26 @@ export default async function handler(req, res) {
     const account = unseal(value, key);
     if (account?.id === id) sessions.set(id, account);
   }
+  const aiEnabled = aiAvailable(sessions, process.env);
+  if (req.method === "POST") {
+    if (!aiEnabled) return json({ error: "unavailable" }, 403);
+    let input;
+    try {
+      input = readCaptionRequest(req.body);
+    } catch {
+      return json({ error: "body" }, 400);
+    }
+    if (!input) return json({ error: "body" }, 400);
+    try {
+      return json({ parts: await suggestCaption(input, process.env) });
+    } catch {
+      return json({ error: "unavailable" }, 502);
+    }
+  }
   if (!params.has("stats"))
     return json({
       enabled: true,
+      ...(aiEnabled && { aiEnabled }),
       accounts: Array.from(sessions.values(), ({ id, username }) => ({
         id,
         username,

@@ -10,7 +10,7 @@ import {
 import { ThreadsIcon, Pic } from "./ui";
 import { activeHandle } from "./account";
 import { metrics, totals, sentPosts } from "./stats";
-import { fmt } from "./data";
+import { entryTitle, productIds, fmt } from "./data";
 
 const number = (n) => (Number.isFinite(n) ? n.toLocaleString("id-ID") : "—");
 const stamp = new Intl.DateTimeFormat("id-ID", {
@@ -238,7 +238,7 @@ function Simulation({ data, posts }) {
       <Summary
         items={{
           "Thread terkirim": posts.length,
-          "Produk unik": new Set(posts.map((p) => p.pid)).size,
+          "Produk unik": new Set(posts.flatMap(productIds)).size,
           "Total bagian": posts.reduce((n, p) => n + p.parts.length, 0),
           "Hari aktif": new Set(posts.map((p) => p.day)).size,
         }}
@@ -262,7 +262,7 @@ function Simulation({ data, posts }) {
                   })}{" "}
                   · {post.time} WIB · {post.parts.length} bagian
                 </small>
-                <b>{product.name}</b>
+                <b>{entryTitle(post, product)}</b>
                 <p>{post.parts[0]}</p>
               </div>
             </li>
