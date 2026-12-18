@@ -1,14 +1,25 @@
 {
   "manifest_version": 3,
   "name": "Thales Companion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Impor rekomendasi produk yang sudah tampil di tab Shopee Affiliate ke katalog lokal Thales.",
-  "permissions": ["storage", "alarms"],
+  "permissions": ["storage", "alarms", "scripting"],
   "host_permissions": ["https://affiliate.shopee.co.id/*"],
   "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_popup": "popup.html", "default_title": "Thales Companion" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Thales Companion"
+  },
   "content_scripts": [
-    { "matches": ["https://affiliate.shopee.co.id/*"], "js": ["extract.js", "shopee.js"], "run_at": "document_idle" },
-    { "matches": ["https://thales-web.vercel.app/*"], "js": ["bridge.js"], "run_at": "document_idle" }
+    {
+      "matches": ["https://affiliate.shopee.co.id/*"],
+      "js": ["extract.js", "shopee.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://thales-web.vercel.app/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
   ]
 }

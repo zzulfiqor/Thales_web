@@ -96,9 +96,29 @@ function ShopeeSteps() {
     <>
       <li>
         <h3>Alternatif tanpa Open API: Thales Companion</h3>
-        <p>Jika kamu memiliki izin dari Shopee untuk membaca rekomendasi melalui ekstensi, unduh <a href="/thales-companion.zip" download>Thales Companion (.zip)</a>, ekstrak, buka <code>chrome://extensions</code>, aktifkan Developer mode, lalu pilih Load unpacked dan folder hasil ekstraksi. Muat ulang tab Shopee dan Thales setelah instalasi.</p>
-        <p>Login sendiri ke Shopee Affiliate, buka halaman rekomendasi produk, lalu klik ikon Companion. Konfirmasi izin dan pilih Pindai rekomendasi. Centang pindai ulang bila ingin membaca ulang tab yang sama setiap 30 menit. Companion tidak memuat halaman atau melewati login secara otomatis.</p>
-        <p>Buka <a href="#produk">Produk</a> di Thales, pilih Sinkronkan, lalu tinjau dan impor produk menggunakan tautan affiliate resmi. Kamu dapat menjeda atau menghapus data lewat popup ekstensi. Chrome dan tab Shopee harus tetap terbuka.</p>
+        <p>
+          Jika kamu memiliki izin dari Shopee untuk membaca rekomendasi melalui
+          ekstensi, unduh{" "}
+          <a href="/thales-companion.zip?v=0.1.1" download>
+            Thales Companion (.zip)
+          </a>
+          , ekstrak, buka <code>chrome://extensions</code>, aktifkan Developer
+          mode, lalu pilih Load unpacked dan folder hasil ekstraksi. Muat ulang
+          tab Shopee dan Thales setelah instalasi.
+        </p>
+        <p>
+          Login sendiri ke Shopee Affiliate, buka halaman rekomendasi produk,
+          lalu klik ikon Companion. Konfirmasi izin dan pilih Pindai
+          rekomendasi. Centang pindai ulang bila ingin membaca ulang tab yang
+          sama setiap 30 menit. Companion tidak memuat halaman atau melewati
+          login secara otomatis.
+        </p>
+        <p>
+          Buka <a href="#produk">Produk</a> di Thales, pilih Sinkronkan, lalu
+          tinjau dan impor produk menggunakan tautan affiliate resmi. Kamu dapat
+          menjeda atau menghapus data lewat popup ekstensi. Chrome dan tab
+          Shopee harus tetap terbuka.
+        </p>
       </li>
       <li>
         <h3>Siapkan akses Affiliate Open API</h3>
@@ -187,4 +207,3 @@ export default function Tutorial({ provider }) {
     </main>
   );
 }
-

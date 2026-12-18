@@ -31,6 +31,13 @@ Alternatif **lokal, baca-saja** untuk rekomendasi yang tampil pada tab Shopee Af
 5. Klik **Tinjau & impor**. Periksa harga, komisi, dan salin URL affiliate dari fitur resmi Shopee. URL produk biasa tidak dapat menggantikan URL affiliate. Konfirmasi dan simpan ke katalog; selanjutnya produk dapat dipakai untuk draf Threads seperti produk lain. Produk yang sudah diimpor tidak ditimpa otomatis agar draf dan data yang disetujui tetap konsisten.
 6. Gunakan **Jeda otomatisasi** untuk menghentikan pembacaan atau **Hapus data** untuk menghapus cache dan mencabut berbagi dengan Thales. Produk yang sudah diimpor ke katalog tetap tersimpan. Hapus data sebelum berganti akun Shopee.
 
+### Jika Companion bermasalah
+
+- **Memperbarui versi.** Unduh ZIP terbaru. Ekstrak lalu timpa berkas di folder `companion` yang sedang dimuat. Klik **Reload** di `chrome://extensions` dan refresh tab Thales. Jika memakai folder baru, nonaktifkan salinan lama sebelum **Load unpacked**.
+- **Pembaca halaman belum siap.** Mulai pindai dari tab rekomendasi Shopee Affiliate. Companion 0.1.1 mencoba memuat pembaca lagi jika tab sudah terbuka sebelum ekstensi dipasang. Jika belum berhasil, muat ulang tab Shopee lalu tunggu kartu produk tampil.
+- **Akses situs belum diizinkan.** Izinkan akses Companion untuk Shopee Affiliate dan Thales melalui detail ekstensi di profil Chrome yang sama. Login atau verifikasi dilakukan langsung di Shopee.
+
+
 Companion hanya mengambil data yang sudah dirender dan memiliki tautan produk Shopee dengan ID toko/produk yang dapat dikenali. DOM Shopee dapat berbeda sesuai akun atau berubah sewaktu-waktu; ekstraktor perlu diuji terhadap tampilan akun riil yang diizinkan. Jika tidak ada kartu yang dikenali, tidak ada data yang direkayasa; gunakan impor CSV/XLSX sebagai fallback. Tidak ada jaminan bahwa data akan diperbarui oleh Shopee jika halaman tidak dimuat ulang oleh pengguna. Pelaporan komisi, pembuatan link otomatis, dan publikasi 24/7 bukan bagian dari Companion ini.
 
 Pengembangan: `node --test tests/*.test.js`, `npm run build`. Uji fixture DOM tersedia di `tests/fixtures/companion.html`; jika Chrome tersedia, buka file HTML dan pastikan dua produk valid dikenali. Buat ulang ZIP setelah mengubah sumber Companion: `python scripts/package_companion.py`.
