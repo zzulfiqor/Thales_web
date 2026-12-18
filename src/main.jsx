@@ -142,6 +142,19 @@ function App() {
     [mobile, menu] = useState(false);
   const [day, setDay] = useState(data.day);
   const [local, allow] = useState(true);
+  const navbar = useRef(null);
+  useEffect(() => {
+    function syncPaperEdge() {
+      navbar.current?.toggleAttribute("data-scrolled", window.scrollY > 12);
+    }
+    syncPaperEdge();
+    window.addEventListener("scroll", syncPaperEdge, { passive: true });
+    window.addEventListener("pageshow", syncPaperEdge);
+    return () => {
+      window.removeEventListener("scroll", syncPaperEdge);
+      window.removeEventListener("pageshow", syncPaperEdge);
+    };
+  }, []);
   useEffect(() => {
     try {
       localStorage.setItem(storage, JSON.stringify(workspace));
@@ -425,7 +438,7 @@ function App() {
   const p = modal?.p;
   return (
     <>
-      <div className="top">
+      <div className="top" ref={navbar}>
         <div className="container bar">
           <button
             className="menu square"

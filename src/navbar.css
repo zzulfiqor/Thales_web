@@ -5,6 +5,29 @@
     radial-gradient(ellipse at 53% 0%, #273044 0%, transparent 70%),
     var(--nav-ink);
   border-bottom-color: #946e4a70;
+  transition: border-color 160ms ease-out;
+}
+.top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 100% 0 auto;
+  height: 18px;
+  background: url("/nav-paper-tear.webp") center top / max(100%, 1560px) 100%
+    no-repeat;
+  filter: drop-shadow(0 3px 2px #21170f4d);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+.top[data-scrolled] {
+  border-bottom-color: transparent;
+}
+.top[data-scrolled]::before {
+  opacity: 1;
+}
+.top[data-scrolled]::after {
+  opacity: 0;
 }
 .top::after {
   content: "";
@@ -20,6 +43,7 @@
     transparent 96%
   );
   pointer-events: none;
+  transition: opacity 160ms ease-out;
 }
 
 .brandArtwork::before {
