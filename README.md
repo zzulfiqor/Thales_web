@@ -19,7 +19,7 @@ Thales membantu kreator afiliasi Indonesia menyiapkan rekomendasi untuk beberapa
 3. Pilih waktu kosong, klik **Tinjau thread**, cek bagian terakhir, lalu pilih **Setujui & jadwalkan**.
 4. Di **Kalender**, klik **Jalankan jadwal berikutnya**. Jam simulasi maju ke unggahan terdekat. Buka **Riwayat** untuk memeriksa hasilnya.
 
-**Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Penulisan memakai templat lokal. Login Threads bersifat opsional untuk membaca profil dan statistik. Publikasi, jadwal, dan data Shopee tetap berupa simulasi. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
+**Mode simulasi.** Data contoh dimulai pada 17 Desember 2026 pukul 16.20 WIB. Draf, produk, dan jadwal disimpan di browser ini. Penulisan memakai templat lokal. Login Threads bersifat opsional untuk membaca profil dan statistik. Publikasi dan jadwal tetap berupa simulasi. Produk contoh tersedia; gunakan impor manual atau Companion (bila diizinkan Shopee) untuk rekomendasi yang dirender pada tab Affiliate. Pilih **Simulasi → Kembalikan data contoh** untuk menghapus perubahan lokal dan mengulang demo.
 
 ### [Kalender konten](https://thales-web.vercel.app/#kalender)
 
@@ -92,6 +92,7 @@ Daftar ini melacak kesiapan rilis produksi. Beberapa alur sudah bisa dicoba dala
 
 ### P1 · Integrasi dan format lanjutan
 
+- [x] **Thales Companion** — Pembacaan rekomendasi yang tampil pada tab Shopee, opsi baca ulang tiap 30 menit, cache lokal, serta tinjau & impor ke katalog (perlu izin Shopee; kompatibilitas dashboard riil belum diverifikasi). [Panduan](docs/INTEGRATIONS.md#thales-companion-tanpa-open-api).
 - [ ] **Shopee Affiliate API** — Cari penawaran, buat tautan afiliasi resmi, dan sinkronkan harga sesuai akses akun. Input manual tetap tersedia.
 - [ ] **Laporan komisi** — Cocokkan pesanan dengan laporan Shopee. Pisahkan estimasi, komisi tervalidasi, dan transaksi ditolak. Tandai transaksi yang belum bisa dikaitkan dengan unggahan.
 - [ ] **Seri Threads** — Terbitkan balasan secara berurutan dan lanjutkan dari bagian yang gagal setelah statusnya dipastikan.
@@ -126,3 +127,4 @@ Di **Hari ini**, buka **Rak Kayu 3 Susun** yang berstatus **Perlu dicek**. Pilih
 Frontend menggunakan React dengan JavaScript (JSX) dan Vite. Rencana backend menggunakan TypeScript dan Hono di Cloudflare Workers, dengan D1 untuk penyimpanan, Cron Triggers untuk penjadwalan, dan Workers AI sebagai opsi. Biaya bergantung pada kuota serta volume aktual. Semua keputusan yang masih terbuka dicatat di [rencana pengiriman](docs/DELIVERY.md).
 
 **Kontribusi pertama** dapat dimulai dari TH-01 dan TH-02. Cantumkan ID kebutuhan, hasil uji, serta perubahan kontrak pada setiap PR. Gunakan data sintetis dalam contoh, tangkapan layar, dan laporan masalah.
+

@@ -42,6 +42,7 @@ import NavbarSky from "./NavbarSky";
 import "./navbar.css";
 import Notifications from "./Notifications";
 import ProductImport from "./ProductImport";
+import CompanionProducts from "./CompanionProducts";
 import logo from "../docs/assets/thales-logo-dark.png";
 import {
   seed,
@@ -631,7 +632,10 @@ function App() {
             {(page !== "draf" || data.drafts.length > 0) && pageAction}
           </header>
           {page === "produk" && (
-            <Catalog {...catalog} batch={batch} series={series} />
+            <>
+              <CompanionProducts products={data.products} save={importProducts} />
+              <Catalog {...catalog} batch={batch} series={series} />
+            </>
           )}
           {page === "draf" && (
             <Drafts
@@ -832,3 +836,4 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
+

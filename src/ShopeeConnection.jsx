@@ -47,8 +47,10 @@ export default function ShopeeConnection() {
         </button>
       )}
       <a className="link connectionTutorial" href="#tutorial?provider=shopee">
-        Tutorial koneksi Shopee <ArrowUpRight size={14} />
+        Tutorial koneksi Shopee & Companion <ArrowUpRight size={14} />
       </a>
+    <a className="link connectionTutorial" href="#produk">Buka rekomendasi Companion <ArrowUpRight size={14} /></a>
     </section>
   );
 }
+
