@@ -2,13 +2,90 @@ import React, { useEffect, useRef } from "react";
 
 const meteorDuration = 1120;
 const constellationDuration = 3200;
-const cassiopeia = [
-  [0, 0.16],
-  [0.23, 1],
-  [0.46, 0.32],
-  [0.68, 0.82],
-  [1, 0],
+const patterns = [
+  {
+    points: [
+      [0, 0.16],
+      [0.23, 1],
+      [0.46, 0.32],
+      [0.68, 0.82],
+      [1, 0],
+    ],
+  },
+  {
+    points: [
+      [0, 0.86],
+      [0.18, 0.4],
+      [0.39, 0.21],
+      [0.64, 0.28],
+      [0.84, 0.05],
+      [1, 0.44],
+    ],
+  },
+  {
+    points: [
+      [0, 0.18],
+      [0.19, 0.36],
+      [0.45, 0.61],
+      [0.69, 0.95],
+      [1, 0.7],
+      [0.89, 0.38],
+    ],
+  },
+  {
+    points: [
+      [0, 0.48],
+      [0.38, 0.04],
+      [1, 0.4],
+      [0.64, 0.96],
+      [0.27, 0.87],
+    ],
+    closed: true,
+  },
+  {
+    points: [
+      [0, 0.9],
+      [0.24, 0.1],
+      [0.49, 0.68],
+      [0.72, 0.92],
+      [1, 0.32],
+    ],
+  },
+  {
+    points: [
+      [0, 0.34],
+      [0.18, 0.08],
+      [0.49, 0.23],
+      [1, 0.79],
+      [0.62, 0.95],
+    ],
+    closed: true,
+  },
 ];
+const twinkles = [
+  [7, 14, 7.7, -4.6],
+  [16, 77, 6.2, -2.1],
+  [26, 18, 8.3, -6.4],
+  [38, 82, 6.8, -3.3],
+  [52, 13, 7.9, -1.9],
+  [61, 78, 8.9, -6.1],
+  [69, 12, 6.1, -1.4],
+  [82, 80, 8.1, -3.8],
+  [94, 18, 7.1, -5.1],
+];
+
+function pickPattern(previous) {
+  const choices = patterns.filter((pattern) => pattern !== previous);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
+function varyPattern(pattern) {
+  const mirror = Math.random() < 0.5;
+  return pattern.points.map(([x, y]) => [
+    0.04 + (mirror ? 1 - x : x) * 0.92 + (Math.random() - 0.5) * 0.06,
+    0.06 + y * 0.88 + (Math.random() - 0.5) * 0.1,
+  ]);
+}
 
 function point(t, width, height) {
   return [5 + (width - 10) * t, height * (0.06 + 0.04 * t + 0.62 * t ** 2.65)];
@@ -51,16 +128,12 @@ function drawMeteor(ctx, width, height, progress) {
   }
 }
 
-function drawConstellation(ctx, width, height, progress) {
+function drawConstellation(ctx, stars, closed, progress) {
   const fade = Math.min(1, (1 - progress) / 0.24);
-  const stars = cassiopeia.map(([x, y]) => [
-    width * 0.3 + x * Math.min(146, width * 0.58),
-    height * (0.1 + y * 0.32),
-  ]);
-
   ctx.lineWidth = 0.65;
   ctx.lineCap = "round";
-  stars.slice(1).forEach(([x, y], index) => {
+  const endpoints = closed ? [...stars.slice(1), stars[0]] : stars.slice(1);
+  endpoints.forEach(([x, y], index) => {
     const [fromX, fromY] = stars[index];
     const reveal = Math.min(
       1,
@@ -98,7 +171,7 @@ export default function NavbarSky() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame, timer;
+    let frame, timer, previousPattern;
 
     function play(constellation = false) {
       const { clientWidth: width, clientHeight: height } = canvas;
@@ -108,14 +181,24 @@ export default function NavbarSky() {
       canvas.height = Math.round(height * density);
       ctx.setTransform(density, 0, 0, density, 0, 0);
       const duration = constellation ? constellationDuration : meteorDuration;
-      const draw = constellation ? drawConstellation : drawMeteor;
+      let draw = (progress) => drawMeteor(ctx, width, height, progress);
+      if (constellation) {
+        const pattern = pickPattern(previousPattern);
+        previousPattern = pattern;
+        const stars = varyPattern(pattern).map(([x, y]) => [
+          width * 0.3 + x * Math.min(146, width * 0.58),
+          height * (0.1 + y * 0.32),
+        ]);
+        draw = (progress) =>
+          drawConstellation(ctx, stars, pattern.closed, progress);
+      }
       let start;
       function animate(time) {
         start ??= time;
         const progress = (time - start) / duration;
         ctx.clearRect(0, 0, width, height);
         if (progress < 1) {
-          draw(ctx, width, height, progress);
+          draw(progress);
           frame = requestAnimationFrame(animate);
         } else {
           timer = setTimeout(
@@ -146,5 +229,22 @@ export default function NavbarSky() {
     };
   }, []);
 
-  return <canvas className="navbarSky" aria-hidden="true" ref={canvasRef} />;
+  return (
+    <>
+      <div className="navbarStars" aria-hidden="true">
+        {twinkles.map(([x, y, duration, delay]) => (
+          <i
+            key={x}
+            style={{
+              left: x + "%",
+              top: y + "%",
+              "--twinkle-duration": duration + "s",
+              "--twinkle-delay": delay + "s",
+            }}
+          />
+        ))}
+      </div>
+      <canvas className="navbarSky" aria-hidden="true" ref={canvasRef} />
+    </>
+  );
 }

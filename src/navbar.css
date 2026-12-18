@@ -232,3 +232,45 @@
     background: #dca77516;
   }
 }
+
+.navbarStars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.navbarStars i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #f6e2bc;
+  box-shadow: 0 0 4px #e2d6b691;
+  opacity: 0.26;
+}
+.navbarStars i:nth-child(3n) {
+  width: 1px;
+  height: 1px;
+  background: #c1d3ec;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navbarStars i {
+    animation: navbar-twinkle var(--twinkle-duration) ease-in-out
+      var(--twinkle-delay) infinite;
+  }
+}
+@keyframes navbar-twinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  39% {
+    opacity: 0.35;
+  }
+  54% {
+    opacity: 0.78;
+  }
+  67% {
+    opacity: 0.36;
+  }
+}
