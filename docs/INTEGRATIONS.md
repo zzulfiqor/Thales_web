@@ -19,3 +19,18 @@ Koneksi Threads saat ini membaca akun dan statistik. Jadwal dan publikasi masih 
 4. Jika ditolak, cek kredensial dan izin `productOfferV2` di [Shopee Open API Explorer Indonesia](https://open-api.affiliate.shopee.co.id/explorer/v2). Jika tombol uji meminta akun pemilik, masuk kembali dengan ID Threads yang dicatat pada langkah kedua.
 
 Pemeriksaan dikirim dari server ke Shopee dengan tanda tangan. Browser menerima status saja. Izin baca laporan konversi, sinkronisasi produk, dan pembuatan tautan afiliasi merupakan integrasi terpisah.
+
+## Thales Companion (tanpa Open API)
+
+Alternatif **lokal, baca-saja** untuk rekomendasi yang tampil pada tab Shopee Affiliate. [Syarat Layanan Shopee](https://help.shopee.co.id/portal/4/article/71187-Syarat-Layanan-Shopee) membatasi penggunaan perangkat lunak tidak resmi/bot; gunakan Companion hanya bila Shopee memberikan izin untuk aktivitas tersebut. Tidak ada koneksi private API, permintaan HTTP otomatis, CAPTCHA bypass, login otomatis, ataupun penggunaan cookie/password.
+
+1. Unduh `thales-companion.zip` dari Produk atau Tutorial Thales, ekstrak ZIP, buka `chrome://extensions`, aktifkan Developer mode, lalu **Load unpacked** folder `companion`. Muat ulang tab Thales dan Shopee setelah instalasi.
+2. Pada browser yang sama, buka `https://affiliate.shopee.co.id/`, login secara manual, buka rekomendasi produk, dan gulir jika diperlukan agar kartu produk tampil.
+3. Klik ikon Companion di tab itu, konfirmasi izin, pilih **Pindai rekomendasi**. Opsi pindai berkala (opt-in) membaca ulang DOM tab dan URL yang sama setiap 30 menit; ia tidak memuat ulang halaman, menggulir, atau menavigasi. Jika tab ditutup, berganti URL, login, atau verifikasi terdeteksi, pemindaian dihentikan. Setelah restart Chrome, aktifkan lagi secara manual.
+4. Buka **Produk → Rekomendasi Shopee** di Thales (domain produksi `https://thales-web.vercel.app`). Panel membaca cache lokal setiap 15 detik dan menyediakan tombol Sinkronkan. Nama, harga yang terbaca, komisi, rating, jumlah terjual, gambar, URL produk, serta waktu pembacaan dipetakan jika tersedia. Maksimal 100 kartu per pemindaian, 200 rekomendasi terakhir di cache, deduplikasi berdasarkan kombinasi shop/item ID. Nilai tidak tersedia ditampilkan sebagai belum terbaca.
+5. Klik **Tinjau & impor**. Periksa harga, komisi, dan salin URL affiliate dari fitur resmi Shopee. URL produk biasa tidak dapat menggantikan URL affiliate. Konfirmasi dan simpan ke katalog; selanjutnya produk dapat dipakai untuk draf Threads seperti produk lain. Produk yang sudah diimpor tidak ditimpa otomatis agar draf dan data yang disetujui tetap konsisten.
+6. Gunakan **Jeda otomatisasi** untuk menghentikan pembacaan atau **Hapus data** untuk menghapus cache dan mencabut berbagi dengan Thales. Produk yang sudah diimpor ke katalog tetap tersimpan. Hapus data sebelum berganti akun Shopee.
+
+Companion hanya mengambil data yang sudah dirender dan memiliki tautan produk Shopee dengan ID toko/produk yang dapat dikenali. DOM Shopee dapat berbeda sesuai akun atau berubah sewaktu-waktu; ekstraktor perlu diuji terhadap tampilan akun riil yang diizinkan. Jika tidak ada kartu yang dikenali, tidak ada data yang direkayasa; gunakan impor CSV/XLSX sebagai fallback. Tidak ada jaminan bahwa data akan diperbarui oleh Shopee jika halaman tidak dimuat ulang oleh pengguna. Pelaporan komisi, pembuatan link otomatis, dan publikasi 24/7 bukan bagian dari Companion ini.
+
+Pengembangan: `node --test tests/*.test.js`, `npm run build`. Uji fixture DOM tersedia di `tests/fixtures/companion.html`; jika Chrome tersedia, buka file HTML dan pastikan dua produk valid dikenali. Buat ulang ZIP setelah mengubah sumber Companion: `python scripts/package_companion.py`.

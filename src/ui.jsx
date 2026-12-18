@@ -44,7 +44,13 @@ export function Channel({ handle }) {
   );
 }
 export function Pic({ p, cls = "", as: Element = "div", decorative = false }) {
-  return p.id < 9 ? (
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [p.image]);
+  return p.image && !failed ? (
+    <Element className={"pic importedPic " + cls} aria-hidden={decorative || undefined}>
+      <img src={p.image} alt={decorative ? "" : p.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+    </Element>
+  ) : p.id < 9 ? (
     <Element
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : p.name}
@@ -346,3 +352,4 @@ export function Agenda({ data, detail, go, history = false }) {
     </section>
   );
 }
+
