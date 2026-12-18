@@ -38,6 +38,7 @@ import {
   activeHandle,
 } from "./account";
 import "./account.css";
+import "./navbar.css";
 import Notifications from "./Notifications";
 import ProductImport from "./ProductImport";
 import logo from "../docs/assets/thales-logo-dark.png";
@@ -102,7 +103,11 @@ function Brand({ onClick }) {
             strokeWidth="25.5"
           />
           <g className="brandNeedle">
-            <path d="M3 142 191 84" stroke="#0c1119" strokeWidth="20" />
+            <path
+              d="M3 142 191 84"
+              stroke="var(--nav-ink, #0c1119)"
+              strokeWidth="20"
+            />
             <path d="M16 137 97 98 190 85 108 125Z" fill="#f5bf63" />
           </g>
         </svg>
@@ -426,12 +431,17 @@ function App() {
             className="menu square"
             aria-label="Menu"
             aria-expanded={mobile}
+            aria-controls="main-nav"
             onClick={() => menu(!mobile)}
           >
             <Menu />
           </button>
           <Brand onClick={() => menu(false)} />
-          <nav className={mobile ? "show" : ""}>
+          <nav
+            id="main-nav"
+            aria-label="Navigasi utama"
+            className={mobile ? "mainNav show" : "mainNav"}
+          >
             {nav}
             <a
               className="mobileAccount"

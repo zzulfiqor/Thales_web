@@ -1,0 +1,192 @@
+.top {
+  --nav-ink: #0c1119;
+  --nav-copper: #c79967;
+  background:
+    radial-gradient(ellipse at 53% 0%, #273044 0%, transparent 70%),
+    var(--nav-ink);
+  border-bottom-color: #946e4a70;
+}
+.top::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    #c9996666 19%,
+    #e7bc858c 49%,
+    #c9996666 81%,
+    transparent 96%
+  );
+  pointer-events: none;
+}
+
+.brandArtwork::before {
+  content: "";
+  position: absolute;
+  left: 15.85%;
+  top: 51.38%;
+  width: 33%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -2deg,
+    #deae7990 0 2deg,
+    transparent 2deg 15deg
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 87%,
+    black 89% 97%,
+    transparent 99%
+  );
+  pointer-events: none;
+}
+
+.mainNav a {
+  gap: 7px;
+}
+.mainNav a[aria-current] svg {
+  color: var(--gold);
+}
+.top .sim {
+  color: #c9c2b5;
+}
+.top .sim:hover,
+.top .sim[aria-label="Dijeda"] {
+  color: var(--gold);
+}
+.top .bell.square {
+  border: 1px solid #b48b5c55;
+  border-radius: 50%;
+  color: #d7d0c4;
+  background: #121a26;
+}
+.top .bell.square:hover,
+.top .bell.square[aria-expanded="true"] {
+  color: var(--gold);
+  border-color: var(--nav-copper);
+  background: #202736;
+}
+.top .bell i {
+  width: 7px;
+  height: 7px;
+  background: #f9bb59;
+  box-shadow: 0 0 0 2px #121a26;
+}
+.top .profile span {
+  box-shadow:
+    inset 0 0 0 2px #e1c39b,
+    inset 0 0 0 3px #87613f90;
+  background: #e1c39b;
+}
+.top .profile:hover span,
+.top .profile[aria-current] span {
+  box-shadow:
+    inset 0 0 0 2px #e1c39b,
+    inset 0 0 0 3px #87613f90,
+    0 0 0 1px var(--nav-copper);
+}
+
+@media (min-width: 941px) {
+  .top .bar {
+    gap: clamp(16px, 2.3vw, 35px);
+  }
+  .top .bar:has(.switcher) {
+    gap: 20px;
+  }
+  .top .switcher span {
+    max-width: 90px;
+  }
+  .top .bar .mainNav {
+    align-items: center;
+    gap: clamp(5px, 0.72vw, 12px);
+    position: relative;
+    padding-inline: 9px;
+    background: #10182450;
+    box-shadow:
+      inset 1px 0 #c2966330,
+      inset -1px 0 #c2966330;
+  }
+  .top .mainNav > a {
+    min-height: 36px;
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+  }
+  .top .mainNav > a:hover {
+    background-color: #d0a16e12;
+  }
+  .top .mainNav > a[aria-current] {
+    color: #ffe0ac;
+    border-color: #e1ad7355;
+    background: linear-gradient(180deg, #dca77522, #dca77508);
+    box-shadow: inset 0 0 0 2px #10182465;
+  }
+  .top .mainNav > a[aria-current]::after {
+    width: 5px;
+    height: 5px;
+    left: calc(50% - 2.5px);
+    right: auto;
+    bottom: -3px;
+    rotate: 45deg;
+    background: var(--nav-copper);
+    animation: none;
+  }
+}
+@media (min-width: 941px) and (max-width: 1120px) {
+  .top .bar,
+  .top .bar:has(.switcher) {
+    gap: 12px;
+  }
+  .top .bar .mainNav {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .top .mainNav > a {
+    padding-inline: 4px;
+  }
+  .top .bar .account:has(.switcher) {
+    gap: 10px;
+  }
+  .top .account:has(.switcher) .profile svg {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .top .mainNav.show {
+    gap: 3px;
+    width: min(290px, calc(100vw - 18px));
+    max-height: calc(100dvh - 72px);
+    padding: 12px;
+    background:
+      repeating-linear-gradient(0deg, #eed0a00b 0 1px, transparent 1px 20px),
+      #111925;
+    border-color: #aa80576b;
+    box-shadow: 0 18px 36px #060a1255;
+  }
+  .top .mainNav a {
+    padding: 10px 12px;
+    min-height: 42px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+  }
+  .top .mainNav a:focus-visible,
+  .top .mainNav a:hover,
+  .top .mainNav a[aria-current] {
+    background: #dca77516;
+    border-color: #e1ad734d;
+  }
+  .top .mainNav a[aria-current] {
+    border-left-color: var(--nav-copper);
+  }
+  .top .menu {
+    border-radius: 5px;
+  }
+  .top .menu[aria-expanded="true"] {
+    color: var(--gold);
+    background: #dca77516;
+  }
+}
