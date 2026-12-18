@@ -7,7 +7,7 @@
   border-bottom-color: #946e4a70;
   transition: border-color 160ms ease-out;
 }
-.navbarMeteor {
+.navbarSky {
   position: absolute;
   z-index: -1;
   inset: 0 clamp(24px, 18vw, 270px) auto auto;
@@ -16,12 +16,12 @@
   pointer-events: none;
 }
 @media (max-width: 680px) {
-  .navbarMeteor {
+  .navbarSky {
     inset-inline-end: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .navbarMeteor {
+  .navbarSky {
     display: none;
   }
 }

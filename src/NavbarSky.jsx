@@ -1,7 +1,14 @@
 import React, { useEffect, useRef } from "react";
 
-const flightDuration = 1120;
-const restDuration = 12000;
+const meteorDuration = 1120;
+const constellationDuration = 3200;
+const cassiopeia = [
+  [0, 0.16],
+  [0.23, 1],
+  [0.46, 0.32],
+  [0.68, 0.82],
+  [1, 0],
+];
 
 function point(t, width, height) {
   return [5 + (width - 10) * t, height * (0.06 + 0.04 * t + 0.62 * t ** 2.65)];
@@ -13,7 +20,6 @@ function drawMeteor(ctx, width, height, progress) {
   const brightness = Math.min(1, progress * 10, (1 - progress) * 9);
   const start = Math.max(0, head - tailLength);
   const end = Math.min(head, 1);
-  ctx.clearRect(0, 0, width, height);
 
   // Segments follow the same curve as the head and taper into the sky.
   const steps = 24;
@@ -45,7 +51,46 @@ function drawMeteor(ctx, width, height, progress) {
   }
 }
 
-export default function NavbarMeteor() {
+function drawConstellation(ctx, width, height, progress) {
+  const fade = Math.min(1, (1 - progress) / 0.24);
+  const stars = cassiopeia.map(([x, y]) => [
+    width * 0.3 + x * Math.min(146, width * 0.58),
+    height * (0.1 + y * 0.32),
+  ]);
+
+  ctx.lineWidth = 0.65;
+  ctx.lineCap = "round";
+  stars.slice(1).forEach(([x, y], index) => {
+    const [fromX, fromY] = stars[index];
+    const reveal = Math.min(
+      1,
+      Math.max(0, (progress - 0.24 - index * 0.045) / 0.1),
+    );
+    if (!reveal) return;
+    ctx.strokeStyle = `rgba(220, 197, 153, ${0.52 * fade * reveal})`;
+    ctx.beginPath();
+    ctx.moveTo(fromX, fromY);
+    ctx.lineTo(fromX + (x - fromX) * reveal, fromY + (y - fromY) * reveal);
+    ctx.stroke();
+  });
+
+  stars.forEach(([x, y], index) => {
+    const reveal = Math.min(1, Math.max(0, (progress - index * 0.037) / 0.09));
+    const brightness = fade * reveal;
+    if (!brightness) return;
+    const halo = ctx.createRadialGradient(x, y, 0, x, y, 4);
+    halo.addColorStop(0, `rgba(227, 207, 165, ${brightness * 0.33})`);
+    halo.addColorStop(1, "rgba(227, 207, 165, 0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(x - 4, y - 4, 8, 8);
+    ctx.fillStyle = `rgba(252, 240, 217, ${brightness * 0.87})`;
+    ctx.beginPath();
+    ctx.arc(x, y, index === 2 ? 1.35 : 1.08, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+export default function NavbarSky() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -55,23 +100,28 @@ export default function NavbarMeteor() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame, timer;
 
-    function fly() {
+    function play(constellation = false) {
       const { clientWidth: width, clientHeight: height } = canvas;
       if (!width || !height) return;
       const density = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
       ctx.setTransform(density, 0, 0, density, 0, 0);
+      const duration = constellation ? constellationDuration : meteorDuration;
+      const draw = constellation ? drawConstellation : drawMeteor;
       let start;
       function animate(time) {
         start ??= time;
-        const progress = (time - start) / flightDuration;
+        const progress = (time - start) / duration;
+        ctx.clearRect(0, 0, width, height);
         if (progress < 1) {
-          drawMeteor(ctx, width, height, progress);
+          draw(ctx, width, height, progress);
           frame = requestAnimationFrame(animate);
         } else {
-          ctx.clearRect(0, 0, width, height);
-          timer = setTimeout(fly, restDuration);
+          timer = setTimeout(
+            () => play(!constellation),
+            constellation ? 12000 : 9000,
+          );
         }
       }
       frame = requestAnimationFrame(animate);
@@ -84,7 +134,7 @@ export default function NavbarMeteor() {
     }
     function syncMotion() {
       stop();
-      if (!motion.matches && !document.hidden) timer = setTimeout(fly, 1800);
+      if (!motion.matches && !document.hidden) timer = setTimeout(play, 1800);
     }
     motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncMotion);
@@ -96,5 +146,5 @@ export default function NavbarMeteor() {
     };
   }, []);
 
-  return <canvas className="navbarMeteor" aria-hidden="true" ref={canvasRef} />;
+  return <canvas className="navbarSky" aria-hidden="true" ref={canvasRef} />;
 }

@@ -38,7 +38,7 @@ import {
   activeHandle,
 } from "./account";
 import "./account.css";
-import NavbarMeteor from "./NavbarMeteor";
+import NavbarSky from "./NavbarSky";
 import "./navbar.css";
 import Notifications from "./Notifications";
 import ProductImport from "./ProductImport";
@@ -440,7 +440,7 @@ function App() {
   return (
     <>
       <div className="top" ref={navbar}>
-        <NavbarMeteor />
+        <NavbarSky />
         <div className="container bar">
           <button
             className="menu square"
