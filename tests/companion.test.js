@@ -33,3 +33,42 @@ test('review rejects ordinary product links, missing commission, invalid prices 
   assert.equal(allowedAffiliateUrl('https://x@y.shopee.co.id/abc'),'');
   assert.equal(imageUrl('https://susercontent.com.evil.example/file/a'),'');
 });
+
+test('affiliate offer cards with only an item ID survive extraction and import', () => {
+  const href = 'https://affiliate.shopee.co.id/offer/product_offer/123456789?trace=example';
+  const productUrl = 'https://affiliate.shopee.co.id/offer/product_offer/123456789';
+  const link = {
+    href,
+    parentElement: null,
+    innerText: 'Hijab Rayon Ukuran S Rp37.600 10RB+ terjual Komisi hingga 11,5% Buat Link',
+    getAttribute: () => null,
+    getClientRects: () => [{}],
+    querySelector: () => null,
+    querySelectorAll: (selector) => selector === 'a[href]' ? [link] : [],
+  };
+  const saved = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = () => ({ visibility: 'visible' });
+  let products;
+  try {
+    products = globalThis.ThalesExtract.extract({ querySelectorAll: () => [link] }, now);
+  } finally {
+    if (saved === undefined) delete globalThis.getComputedStyle;
+    else globalThis.getComputedStyle = saved;
+  }
+  assert.equal(products.length, 1);
+  const [p] = normalizeRecommendations(products);
+  assert.equal(p.key, 'shopee-offer-123456789');
+  assert.equal(p.name, 'Hijab Rayon Ukuran S');
+  assert.equal(p.price, 37600);
+  assert.equal(p.fee, 11.5);
+  assert.equal(p.productUrl, productUrl);
+  assert.equal(p.affiliateUrl, '');
+  assert.equal(normalizeRecommendations([{...products[0], productUrl: 'https://evil.example'}])[0].productUrl, productUrl);
+  const values = { name: p.name, price: p.price, fee: p.fee };
+  assert.equal(recommendationToProduct(p, {...values, url: p.productUrl}), null);
+  assert.equal(recommendationToProduct(p, {...values, url: 'https://s.shopee.co.id/abc'}).sourceKey, p.key);
+  assert.equal(productIdentity('https://affiliate.shopee.co.id.evil.example/offer/product_offer/123456789'), null);
+  assert.equal(productIdentity('https://shopee.co.id/offer/product_offer/123456789'), null);
+  assert.equal(productIdentity('https://affiliate.shopee.co.id/offer/product_offer'), null);
+  assert.equal(productIdentity('https://affiliate.shopee.co.id/offer/product_offer/123456789/edit'), null);
+});

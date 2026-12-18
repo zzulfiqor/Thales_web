@@ -49,7 +49,7 @@ export function normalizeRecommendations(value) {
     if (
       !p ||
       typeof p.key !== "string" ||
-      !/^shopee-\d{1,20}-\d{1,20}$/.test(p.key) ||
+      !/^shopee-(?:\d{1,20}|offer)-\d{1,20}$/.test(p.key) ||
       typeof p.name !== "string" ||
       !p.name.trim() ||
       !validDate(p.capturedAt)
@@ -59,7 +59,9 @@ export function normalizeRecommendations(value) {
     unique.set(p.key, {
       key: p.key,
       name: p.name.trim().slice(0, 180),
-      productUrl: `https://shopee.co.id/product/${shop}/${item}`,
+      productUrl: shop === "offer"
+        ? `https://affiliate.shopee.co.id/offer/product_offer/${item}`
+        : `https://shopee.co.id/product/${shop}/${item}`,
       image: imageUrl(p.image),
       affiliateUrl: allowedAffiliateUrl(p.affiliateUrl),
       price: numeric(p.price, 1, 999999999999, true),
