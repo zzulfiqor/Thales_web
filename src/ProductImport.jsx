@@ -1,6 +1,8 @@
 import React, { useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { money } from "./data";
+import { Pic } from "./ui";
+import { requestRecommendations } from "./companion";
 import {
   previewProductRows,
   readProductFile,
@@ -20,8 +22,13 @@ export default function ProductImport({ products, save }) {
     if (!file) return;
     try {
       const rows = await readProductFile(file);
-      if (selection.current === pickId)
-        setResult(previewProductRows(rows, products));
+      let preview = previewProductRows(rows, products);
+      if (preview.added.some((p) => !p.image) || preview.duplicates) {
+        const companion = await requestRecommendations(window, 1000);
+        if (companion.items.length)
+          preview = previewProductRows(rows, products, companion.items);
+      }
+      if (selection.current === pickId) setResult(preview);
     } catch (reason) {
       if (selection.current === pickId)
         setError(
@@ -36,8 +43,9 @@ export default function ProductImport({ products, save }) {
   return (
     <div className="stack">
       <p>
-        Impor hingga 500 produk dari CSV atau lembar pertama Excel (.xlsx).
-        Katalog ini disimpan di browser.
+        Impor hingga 500 produk dari CSV atau lembar pertama Excel (.xlsx). Isi
+        kolom opsional <code>image_url</code> dengan tautan langsung ke foto.
+        Foto dari Companion ikut dipakai jika sumber produk cocok.
       </p>
       <a
         className="link"
@@ -66,14 +74,29 @@ export default function ProductImport({ products, save }) {
             <strong>{result.added.length} siap diimpor</strong> ·{" "}
             {result.duplicates} duplikat · {result.errors.length} bermasalah
           </p>
+          {result.photos.length > 0 && (
+            <p>
+              {result.photos.length} foto akan ditambahkan pada produk yang
+              sudah ada.
+            </p>
+          )}
+          {result.added.some((p) => !p.image) && (
+            <small>
+              {result.added.filter((p) => !p.image).length} produk belum punya
+              foto. Kamu bisa menambahkannya dari detail produk.
+            </small>
+          )}
           {result.added.length > 0 && (
             <ul className="importRows" aria-label="Pratinjau produk">
               {result.added.slice(0, 6).map((p) => (
-                <li key={p.sourceKey}>
-                  <b>{p.name}</b>
-                  <small>
-                    {p.cat} · {money(p.price)}
-                  </small>
+                <li key={p.sourceKey} className="importPhotoRow">
+                  <Pic p={p} decorative />
+                  <div>
+                    <b>{p.name}</b>
+                    <small>
+                      {p.cat} · {money(p.price)}
+                    </small>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -96,10 +119,12 @@ export default function ProductImport({ products, save }) {
           <div className="actions">
             <button
               className="btn primary"
-              disabled={!result.added.length}
-              onClick={() => save(result.added)}
+              disabled={!result.added.length && !result.photos.length}
+              onClick={() => save(result.added, result.photos)}
             >
-              Impor {result.added.length} produk
+              {result.added.length
+                ? "Impor " + result.added.length + " produk"
+                : "Tambahkan " + result.photos.length + " foto"}
             </button>
           </div>
         </>

@@ -2538,3 +2538,15 @@ body {
   margin: 10px 0;
   font-size: 13px;
 }
+
+.importRows .importPhotoRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.photoEditor .photoPreview {
+  max-width: 140px;
+  max-height: 140px;
+  object-fit: cover;
+  border-radius: 6px;
+}

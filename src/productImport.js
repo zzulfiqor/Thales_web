@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { companionImages, productImageUrl } from "./productImage.js";
 
 const required = [
   "source_key",
@@ -7,8 +8,8 @@ const required = [
   "price_idr",
   "affiliate_url",
 ];
-const example = `source_key,title,category,price_idr,affiliate_url,rating,sold,commission_bps,verified_at
-contoh-rak,Rak 3 susun,Perlengkapan kos,39000,https://example.invalid/rak,4.5,500,500,`;
+const example = `source_key,title,category,price_idr,affiliate_url,rating,sold,commission_bps,verified_at,image_url
+contoh-rak,Rak 3 susun,Perlengkapan kos,39000,https://example.invalid/rak,4.5,500,500,,`;
 export const templateUrl =
   "data:text/csv;charset=utf-8," + encodeURIComponent(example);
 
@@ -40,6 +41,7 @@ function validate(row) {
     sold,
     commission_bps,
     verified_at,
+    image_url,
   } = row;
   if (required.some((key) => !row[key]))
     return "Isi kunci produk, judul, kategori, harga, dan tautan.";
@@ -74,7 +76,11 @@ function validate(row) {
       Date.parse(verified_at) > Date.now())
   )
     return "Waktu verifikasi harus dalam format ISO dan tidak di masa depan.";
+  const image = image_url ? productImageUrl(image_url) : "";
+  if (image_url && !image)
+    return "URL foto harus berupa tautan HTTPS tanpa kredensial.";
   return {
+    ...(image && { image }),
     sourceKey: source_key,
     name: title,
     cat: category,
@@ -89,7 +95,7 @@ function validate(row) {
 }
 const lengthOfUrl = (url) => Array.from(url.href).length;
 
-export function previewProductRows(rows, current) {
+export function previewProductRows(rows, current, recommendations = []) {
   if (rows.length < 2 || rows.length > 501)
     throw new Error("Berkas harus memuat satu header dan 1–500 baris produk.");
   const columns = rows[0].map((cell) =>
@@ -102,8 +108,12 @@ export function previewProductRows(rows, current) {
     new Set(columns.filter(Boolean)).size !== columns.filter(Boolean).length
   )
     throw new Error("Header tidak cocok. Gunakan kolom yang ada di template.");
-  const keys = new Set(current.map((item) => item.sourceKey).filter(Boolean));
-  const urls = new Set(current.map((item) => item.url));
+  const keys = new Map(
+    current.filter((p) => p.sourceKey).map((p) => [p.sourceKey, p]),
+  );
+  const urls = new Map(current.map((p) => [p.url, p]));
+  const images = companionImages(recommendations);
+  const photos = new Map();
   const added = [],
     errors = [];
   let duplicates = 0;
@@ -119,14 +129,38 @@ export function previewProductRows(rows, current) {
       }),
     );
     const product = validate(row);
-    if (typeof product === "string")
+    if (typeof product === "string") {
       errors.push({ row: index + 2, reason: product });
-    else if (keys.has(product.sourceKey) || urls.has(product.url)) duplicates++;
-    else {
-      keys.add(product.sourceKey);
-      urls.add(product.url);
-      added.push(product);
+      return;
     }
+    const image =
+      product.image || images.get(product.sourceKey) || images.get(product.url);
+    if (image) product.image = image;
+    const byKey = keys.get(product.sourceKey);
+    const byUrl = urls.get(product.url);
+    const existing = byKey || byUrl;
+    if (existing) {
+      // A duplicate may supply a missing photo only when it still points to the same product URL.
+      if (
+        existing.id != null &&
+        existing.url === product.url &&
+        (!byKey || !byUrl || byKey === byUrl) &&
+        !existing.image &&
+        image &&
+        !photos.has(existing.id)
+      ) {
+        photos.set(existing.id, {
+          id: existing.id,
+          sourceKey: existing.sourceKey,
+          url: existing.url,
+          image,
+        });
+      } else duplicates++;
+      return;
+    }
+    keys.set(product.sourceKey, product);
+    urls.set(product.url, product);
+    added.push(product);
   });
-  return { added, errors, duplicates };
+  return { added, errors, duplicates, photos: [...photos.values()] };
 }

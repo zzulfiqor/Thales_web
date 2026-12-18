@@ -46,7 +46,7 @@ Lihat [hasil pemeriksaan skema](docs/SCHEMA-CHECK.md) dan [cara menghubungkan Th
 
 ### Yang sudah bisa dicoba
 
-- Di **Produk → Impor produk**, pilih CSV atau XLSX dan periksa pratinjau sebelum memasukkan baris valid ke katalog.
+- Di **Produk → Impor produk**, pilih CSV atau XLSX dan periksa pratinjau sebelum memasukkan baris valid ke katalog. Isi kolom opsional `image_url` dengan URL HTTPS langsung ke foto, atau gunakan foto Companion yang cocok berdasarkan kunci atau tautan produk. Untuk produk lama, impor ulang dengan URL foto atau buka detail produk lalu pilih **Tambah foto**. Unggahan foto disimpan di browser.
 - Di **Produk → Pilih banyak**, pilih 2–7 produk lalu klik **Buat satu seri**. Tulis pembuka dan periksa harga serta tautan otomatis untuk setiap balasan.
 
 - Buka lonceng di navbar untuk memeriksa notifikasi. Klik judul untuk membuka detail, atau tandai semuanya sebagai dibaca. Thread yang perlu dicek tetap menunggu konfirmasi.

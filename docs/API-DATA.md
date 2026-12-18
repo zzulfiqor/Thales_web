@@ -80,11 +80,13 @@ Jika harga berubah sebelum penjadwalan, kembalikan 409. Jangan membuat pekerjaan
 Format UTF-8 dengan header tetap. Batas awal 500 baris atau 1 MiB per unggahan. Contoh memakai domain cadangan khusus simulasi. Tolak domain itu di produksi.
 
 ```csv
-source_key,title,category,price_idr,affiliate_url,rating,sold,commission_bps,verified_at
-demo-rak-1,Rak 3 susun,Perlengkapan kos,39000,https://example.invalid/rak,4.5,500,500,2026-12-17T06:00:00Z
+source_key,title,category,price_idr,affiliate_url,rating,sold,commission_bps,verified_at,image_url
+demo-rak-1,Rak 3 susun,Perlengkapan kos,39000,https://example.invalid/rak,4.5,500,500,2026-12-17T06:00:00Z,
 ```
 
 `source_key`, judul, kategori, harga positif dan tautan HTTPS wajib ada. Rating 0–5, terjual bilangan bulat nonnegatif, tarif 0–10000 basis poin. Kosongkan metrik yang belum diketahui. Verifikasi kosong menahan konten berharga sampai diperiksa. Gunakan jam simulasi 17 Desember 2026 pukul 13.15 WIB untuk contoh di atas. Tolak waktu verifikasi di masa depan, URL berkredensial, dan host di luar daftar resmi yang dikonfigurasi. Jangan membuka URL impor dari server.
+
+Kolom opsional `image_url` berisi URL foto langsung dalam HTTPS. Jika baris menunjuk ke URL produk yang sudah ada, pratinjau dapat menawarkan pengisian foto yang kosong. Foto lama dan data produk lainnya tetap tersimpan.
 
 Gunakan kombinasi sumber dan kunci produk. Baris identik dilewati, konflik dalam satu berkas ditampilkan untuk dikoreksi. Simpan pratinjau per pemilik selama 15 menit dengan versi katalog yang dibaca. Saat konfirmasi, periksa versi lagi. Baris ditolak tidak boleh masuk melalui manipulasi daftar yang dipilih.
 

@@ -42,6 +42,8 @@ import NavbarSky from "./NavbarSky";
 import "./navbar.css";
 import Notifications from "./Notifications";
 import ProductImport from "./ProductImport";
+import ProductPhoto from "./ProductPhoto";
+import { applyMissingPhotos } from "./productImage";
 import CompanionProducts from "./CompanionProducts";
 import logo from "../docs/assets/thales-logo-dark.png";
 import {
@@ -230,7 +232,7 @@ function App() {
     const draft = makeSeries(data, items);
     create(items[0], draft.day, draft);
   }
-  function importProducts(items) {
+  function importProducts(items, photos = []) {
     set((prev) => {
       const urls = new Set(prev.products.map((p) => p.url));
       const keys = new Set(prev.products.map((p) => p.sourceKey));
@@ -243,12 +245,12 @@ function App() {
         ...prev,
         products: [
           ...added.map((p, i) => ({ ...p, id: firstId + i })),
-          ...prev.products,
+          ...applyMissingPhotos(prev.products, photos),
         ],
       };
     });
     close();
-    notify("Impor katalog selesai");
+    notify(items.length ? "Impor katalog selesai" : "Foto produk ditambahkan");
   }
   function flip() {
     set({ ...data, paused: !data.paused });
@@ -437,7 +439,10 @@ function App() {
       )}
     </a>
   ));
-  const p = modal?.p;
+  const p =
+    modal?.type === "product"
+      ? data.products.find((item) => item.id === modal.p.id) || modal.p
+      : modal?.p;
   return (
     <>
       <div className="top" ref={navbar}>
@@ -633,7 +638,10 @@ function App() {
           </header>
           {page === "produk" && (
             <>
-              <CompanionProducts products={data.products} save={importProducts} />
+              <CompanionProducts
+                products={data.products}
+                save={importProducts}
+              />
               <Catalog {...catalog} batch={batch} series={series} />
             </>
           )}
@@ -727,6 +735,19 @@ function App() {
           {modal.type === "product" && (
             <div className="stack">
               <Pic p={p} cls="large" />
+              <ProductPhoto
+                key={p.id}
+                hasPhoto={Boolean(p.image) || p.id < 9}
+                save={(image) => {
+                  set((prev) => ({
+                    ...prev,
+                    products: prev.products.map((item) =>
+                      item.id === p.id ? { ...item, image } : item,
+                    ),
+                  }));
+                  notify("Foto produk disimpan");
+                }}
+              />
               <div>
                 <h2>{p.name}</h2>
                 <p>{p.tip}</p>
@@ -836,4 +857,3 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
-
