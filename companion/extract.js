@@ -6,6 +6,13 @@
     try {
       const u = new URL(href);
       if (u.protocol !== 'https:' || u.port || !['shopee.co.id', 'www.shopee.co.id', 'affiliate.shopee.co.id'].includes(u.hostname) || u.username || u.password) return null;
+      if (u.hostname === 'affiliate.shopee.co.id') {
+        const offer = u.pathname.match(/^\/offer\/product_offer\/(\d{1,20})\/?$/);
+        if (offer) return {
+          key: `shopee-offer-${offer[1]}`,
+          productUrl: `https://affiliate.shopee.co.id/offer/product_offer/${offer[1]}`,
+        };
+      }
       const ids = u.pathname.match(/(?:\/product\/|\/i\.)(\d+)[/.](\d+)(?:$|\/)/) || u.pathname.match(/-i\.(\d+)\.(\d+)(?:$|\/)/);
       if (!ids || ids[1].length > 20 || ids[2].length > 20) return null;
       return { key: `shopee-${ids[1]}-${ids[2]}`, productUrl: `https://shopee.co.id/product/${ids[1]}/${ids[2]}` };
@@ -65,7 +72,7 @@
       const facts = metrics(contents);
       const img = [...card.querySelectorAll('img')].find(i => visible(i) && imageUrl(i.currentSrc || i.src));
       const named = card.querySelector('[data-product-name], [class*="product-name" i], [class*="productName"], [class*="item-name" i]');
-      const name = [named?.innerText, link.getAttribute('title'), img?.alt, link.innerText, contents.split(/Rp\s*\d/i)[0]].map(s => text(s, 180)).find(s => s.length >= 4 && !/^(lihat|salin|bagikan|link|produk|Rp\s*\d)/i.test(s) && !/^https?:/i.test(s));
+      const name = [named?.innerText, link.getAttribute('title'), img?.alt, link.innerText?.split(/Rp\s*\d/i)[0], contents.split(/Rp\s*\d/i)[0]].map(s => text(s, 180)).find(s => s.length >= 4 && !/^(lihat|salin|bagikan|link|produk|Rp\s*\d)/i.test(s) && !/^https?:/i.test(s));
       if (!name || facts.price === null) continue;
       const share = [...card.querySelectorAll('a[href]')].find(a => visible(a) && /afiliasi|affiliate|komisi/i.test(a.innerText || a.title || '') && affiliateUrl(a.href));
       const item = { ...id, name, ...facts, image: imageUrl(img?.currentSrc || img?.src), affiliateUrl: affiliateUrl(share?.href), capturedAt: now };
