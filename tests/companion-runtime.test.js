@@ -27,7 +27,12 @@ const product = {
   capturedAt: "2026-12-18T06:00:00Z",
 };
 
-function harness({ injectError, redirect, isBlocked = false } = {}) {
+function harness({
+  injectError,
+  redirect,
+  isBlocked = false,
+  categoryOffers = false,
+} = {}) {
   let saved,
     listener,
     injected = 0,
@@ -72,7 +77,9 @@ function harness({ injectError, redirect, isBlocked = false } = {}) {
           );
         return isBlocked
           ? { status: "blocked" }
-          : { status: "ok", items: [product] };
+          : categoryOffers
+            ? { status: "category_offers" }
+            : { status: "ok", items: [product] };
       },
     },
     scripting: {
@@ -126,6 +133,7 @@ test("recovery stops on a changed tab, blocked page or unavailable site access",
   for (const [setup, status] of [
     [{ redirect: "https://example.org/" }, "changed"],
     [{ isBlocked: true }, "blocked"],
+    [{ categoryOffers: true }, "category_offers"],
     [{ injectError: "Cannot access contents of URL" }, "permission"],
   ]) {
     const { call, counts } = harness(setup);
@@ -133,7 +141,8 @@ test("recovery stops on a changed tab, blocked page or unavailable site access",
     assert.equal(result.status, status);
     assert.equal(result.enabled, false);
     assert.equal(result.items.length, 0);
-    if (status !== "blocked") assert.equal(counts().injected, 0);
+    if (["changed", "permission"].includes(status))
+      assert.equal(counts().injected, 0);
   }
 });
 
@@ -145,4 +154,51 @@ test("installing the Shopee reader twice does not duplicate its listener", () =>
   runInNewContext(sourceScript, context);
   runInNewContext(sourceScript, context);
   assert.equal(listeners, 1);
+});
+
+test("a Shopee offer table is distinguished from an empty product list", () => {
+  let listener;
+  let matchesCategoryTable = true;
+  let products = [];
+  const source = "https://affiliate.shopee.co.id";
+  runInNewContext(sourceScript, {
+    chrome: {
+      runtime: {
+        id: "thales",
+        onMessage: {
+          addListener(fn) {
+            listener = fn;
+          },
+        },
+      },
+    },
+    location: { origin: source, pathname: "/offer/shopee_offer" },
+    document: {
+      title: "Shopee Affiliate Program",
+      querySelector(selector) {
+        return selector.startsWith(".shopee-offer-panel ") &&
+          matchesCategoryTable
+          ? {}
+          : null;
+      },
+    },
+    ThalesExtract: { extract: () => products },
+  });
+  const scan = () => {
+    let result;
+    listener(
+      { type: "capture-recommendations", path: "/offer/shopee_offer" },
+      { id: "thales" },
+      (r) => {
+        result = r;
+      },
+    );
+    return result.status;
+  };
+  assert.equal(scan(), "category_offers");
+  products = [product];
+  assert.equal(scan(), "ok");
+  products = [];
+  matchesCategoryTable = false;
+  assert.equal(scan(), "empty");
 });

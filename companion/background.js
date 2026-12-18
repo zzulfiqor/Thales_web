@@ -101,9 +101,13 @@ async function capture() {
     )
       return current;
     if (
-      ["blocked", "changed", "permission", "unavailable"].includes(
-        response.status,
-      )
+      [
+        "blocked",
+        "changed",
+        "permission",
+        "unavailable",
+        "category_offers",
+      ].includes(response.status)
     ) {
       await chrome.alarms.clear(alarm);
       return update({ enabled: false, status: response.status });

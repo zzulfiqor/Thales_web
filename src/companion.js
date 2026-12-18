@@ -136,6 +136,7 @@ export function requestRecommendations(windowObject = window, timeout = 1800) {
           "idle",
           "ok",
           "empty",
+          "category_offers",
           "blocked",
           "changed",
           "paused",

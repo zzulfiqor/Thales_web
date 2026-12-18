@@ -34,6 +34,7 @@ Alternatif **lokal, baca-saja** untuk rekomendasi yang tampil pada tab Shopee Af
 ### Jika Companion bermasalah
 
 - **Memperbarui versi.** Unduh ZIP terbaru. Ekstrak lalu timpa berkas di folder `companion` yang sedang dimuat. Klik **Reload** di `chrome://extensions` dan refresh tab Thales. Jika memakai folder baru, nonaktifkan salinan lama sebelum **Load unpacked**.
+- **Tab menampilkan tabel Penawaran Shopee.** Buka daftar barang satuan di Shopee Affiliate yang menampilkan nama, harga Rp, dan tautan produk. Pindai lagi dari tab daftar tersebut. Tabel kategori memuat tarif penawaran dan tidak berisi data produk untuk diimpor.
 - **Pembaca halaman belum siap.** Mulai pindai dari tab rekomendasi Shopee Affiliate. Companion 0.1.1 mencoba memuat pembaca lagi jika tab sudah terbuka sebelum ekstensi dipasang. Jika belum berhasil, muat ulang tab Shopee lalu tunggu kartu produk tampil.
 - **Akses situs belum diizinkan.** Izinkan akses Companion untuk Shopee Affiliate dan Thales melalui detail ekstensi di profil Chrome yang sama. Login atau verifikasi dilakukan langsung di Shopee.
 

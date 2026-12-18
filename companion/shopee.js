@@ -22,6 +22,13 @@ if (!globalThis.ThalesAffiliateReaderInstalled) {
       );
     if (blocked) return respond({ status: "blocked" });
     const items = ThalesExtract.extract(document);
-    respond({ status: items.length ? "ok" : "empty", items });
+    if (items.length) return respond({ status: "ok", items });
+    if (
+      document.querySelector(
+        '.shopee-offer-panel a[href^="/offer/shopee_offer/"]',
+      )
+    )
+      return respond({ status: "category_offers" });
+    respond({ status: "empty", items: [] });
   });
 }

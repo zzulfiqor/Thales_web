@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 $("version").textContent =
   "Rekomendasi Shopee · v" + chrome.runtime.getManifest().version;
 const labels = {
+  category_offers:
+    "Tab ini menampilkan tabel Penawaran Shopee. Buka daftar produk yang menampilkan nama, harga (Rp), dan tautan produk, lalu pindai di tab itu.",
   permission:
     "Izinkan akses situs affiliate.shopee.co.id untuk Companion, lalu pindai ulang.",
   unavailable:

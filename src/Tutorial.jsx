@@ -99,7 +99,7 @@ function ShopeeSteps() {
         <p>
           Jika kamu memiliki izin dari Shopee untuk membaca rekomendasi melalui
           ekstensi, unduh{" "}
-          <a href="/thales-companion.zip?v=0.1.1" download>
+          <a href="/thales-companion.zip?v=0.1.2" download>
             Thales Companion (.zip)
           </a>
           , ekstrak, buka <code>chrome://extensions</code>, aktifkan Developer
@@ -112,6 +112,11 @@ function ShopeeSteps() {
           rekomendasi. Centang pindai ulang bila ingin membaca ulang tab yang
           sama setiap 30 menit. Companion tidak memuat halaman atau melewati
           login secara otomatis.
+        </p>
+        <p>
+          Jika yang terbuka adalah tabel <b>Penawaran Shopee</b>, pindah ke
+          daftar dengan nama barang, harga Rp, dan tautan produk. Lakukan
+          pemindaian dari tab daftar produk itu.
         </p>
         <p>
           Buka <a href="#produk">Produk</a> di Thales, pilih Sinkronkan, lalu

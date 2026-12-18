@@ -10,6 +10,8 @@ import { money } from "./data";
 import { recommendationToProduct, requestRecommendations } from "./companion";
 import "./companion.css";
 const statusLabels = {
+  category_offers:
+    "Tab Shopee berisi penawaran kategori. Buka daftar produk dengan harga Rp, lalu pindai ulang dari ikon Companion.",
   permission:
     "Izinkan akses situs Shopee di pengaturan ekstensi, lalu pindai ulang.",
   unavailable:
@@ -210,7 +212,7 @@ export default function CompanionProducts({ products, save }) {
                 : `${statusLabels[state.status]} ${items.length} produk ditemukan.${state.lastScan ? " · " + new Date(state.lastScan).toLocaleString("id-ID") : ""}`}
           </p>
           <div className="companionLinks">
-            <a href="/thales-companion.zip?v=0.1.1" download>
+            <a href="/thales-companion.zip?v=0.1.2" download>
               <Download size={15} /> Unduh Companion
             </a>
             <a
