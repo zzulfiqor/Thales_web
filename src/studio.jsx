@@ -21,6 +21,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { Channel, Pic, Badge } from "./ui";
+import "./product-card.css";
 import {
   money,
   conflict,
@@ -34,6 +35,64 @@ import {
   score,
   fmt,
 } from "./data";
+
+function ProductCard({ p, mode, selected, saved, onOpen, onSave }) {
+  const ranking = score(p);
+  return (
+    <article className="productCard">
+      <button
+        type="button"
+        className="prod"
+        aria-pressed={mode === "pick" ? selected : undefined}
+        onClick={onOpen}
+      >
+        <span className="productPhoto">
+          <Pic p={p} as="span" decorative />
+        </span>
+        {mode === "pick" && (
+          <span className="marker" aria-hidden="true">
+            {selected ? <CheckSquare size={16} /> : <Square size={16} />}
+          </span>
+        )}
+        <span className="productInfo">
+          <span className="productCategory">{p.cat}</span>
+          <b className="productName">{p.name}</b>
+          <span className="productMeta">
+            <strong className="productPrice">{money(p.price)}</strong>
+            <span className="productCommission">Komisi {p.fee}%</span>
+          </span>
+        </span>
+        <span className="productFoot">
+          <span>
+            {mode === "pick"
+              ? selected
+                ? "Dipilih"
+                : "Pilih produk"
+              : mode === "select"
+                ? "Pilih produk"
+                : ranking !== null
+                  ? "Skor " + ranking.toLocaleString("id-ID")
+                  : "Lihat detail"}
+          </span>
+          {mode !== "pick" && (
+            <span className="productArrow" aria-hidden="true">
+              <ArrowRight size={14} />
+            </span>
+          )}
+        </span>
+      </button>
+      <button
+        type="button"
+        className="fav"
+        aria-pressed={saved}
+        aria-label={"Simpan " + p.name}
+        onClick={onSave}
+      >
+        <Bookmark size={17} fill={saved ? "currentColor" : "none"} />
+      </button>
+    </article>
+  );
+}
 
 export function Catalog({ data, toggle, product, add, select, batch, series }) {
   const [picking, pick] = useState(false),
@@ -163,54 +222,17 @@ export function Catalog({ data, toggle, product, add, select, batch, series }) {
       )}
       <div className="grid">
         {items.map((p) => (
-          <article key={p.id}>
-            <button
-              className="prod"
-              aria-pressed={picking ? ids.includes(p.id) : undefined}
-              onClick={() =>
-                picking ? mark(p.id) : select ? select(p) : product(p)
-              }
-            >
-              <Pic p={p} />
-              {picking && (
-                <span className="marker">
-                  {ids.includes(p.id) ? <CheckSquare /> : <Square />}
-                </span>
-              )}
-              <b>{p.name}</b>
-              <span className="productMeta">
-                <strong className="productPrice">{money(p.price)}</strong>
-                {" · Komisi " + p.fee + "%"}
-              </span>
-              <span
-                className={
-                  !picking && !select && score(p) ? "catalogScore" : "gold"
-                }
-              >
-                {picking
-                  ? ids.includes(p.id)
-                    ? "Dipilih"
-                    : "Pilih"
-                  : select
-                    ? "Pilih produk"
-                    : score(p)
-                      ? "Skor " + score(p).toLocaleString("id-ID")
-                      : "Lihat detail"}{" "}
-                <ArrowRight size={15} />
-              </span>
-            </button>
-            <button
-              className="fav"
-              aria-pressed={data.saved.includes(p.id)}
-              aria-label={"Simpan " + p.name}
-              onClick={() => toggle(p)}
-            >
-              <Bookmark
-                size={18}
-                fill={data.saved.includes(p.id) ? "currentColor" : "none"}
-              />
-            </button>
-          </article>
+          <ProductCard
+            key={p.id}
+            p={p}
+            mode={picking ? "pick" : select ? "select" : "detail"}
+            selected={ids.includes(p.id)}
+            saved={data.saved.includes(p.id)}
+            onOpen={() =>
+              picking ? mark(p.id) : select ? select(p) : product(p)
+            }
+            onSave={() => toggle(p)}
+          />
         ))}
       </div>
       {!items.length && (

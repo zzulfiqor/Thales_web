@@ -644,8 +644,7 @@ nav a[aria-current]:after {
   position: relative;
   margin-top: 23px;
 }
-.featurePic,
-.prod {
+.featurePic {
   display: block;
   width: 100%;
 }
@@ -660,8 +659,7 @@ nav a[aria-current]:after {
   transform: translateY(-13%);
   border-radius: 0;
 }
-.featurePic:hover .pic:before,
-.prod:hover .pic:before {
+.featurePic:hover .pic:before {
   transform: scale(1.035);
 }
 .pic:before {
@@ -806,48 +804,6 @@ textarea::placeholder {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px 22px;
-}
-.grid article {
-  min-width: 0;
-  position: relative;
-}
-.grid .pic {
-  width: 100%;
-  border-radius: 14px;
-  margin-bottom: 13px;
-}
-.prod {
-  overflow-wrap: anywhere;
-}
-.prod b {
-  font-size: 17px;
-  font-weight: 600;
-}
-.prod span {
-  font-size: 14px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 3px;
-}
-.prod span.gold {
-  color: var(--gold);
-  margin-top: 9px;
-}
-.prod .productPrice {
-  color: var(--fg);
-  font-weight: 580;
-  white-space: nowrap;
-}
-.prod .productMeta {
-  display: block;
-}
-.prod .catalogScore {
-  color: var(--muted);
-}
-.prod:hover .catalogScore {
-  color: var(--gold);
 }
 .draft {
   background: var(--panel);
@@ -1383,21 +1339,6 @@ details p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 13px;
   }
-  .grid .fav {
-    width: 31px;
-    height: 31px;
-    top: 8px;
-    right: 8px;
-  }
-  .prod b {
-    font-size: 15px;
-  }
-  .prod span {
-    font-size: 12px;
-  }
-  .prod span.gold {
-    margin-top: 6px;
-  }
   .page .agenda header {
     flex-wrap: wrap;
   }
@@ -1635,26 +1576,6 @@ button .badge {
   background: #fffaec;
   margin-bottom: 18px;
   border-radius: 12px;
-}
-.grid .marker {
-  position: absolute;
-  left: 10px;
-  top: 9px;
-  color: white;
-  padding: 7px;
-  background: #10141dcc;
-  border-radius: 8px;
-}
-.marker svg {
-  width: 19px;
-  height: 19px;
-}
-.prod[aria-pressed="true"] .marker {
-  color: #ffd089;
-}
-.prod[aria-pressed="true"] .pic {
-  outline: 3px solid var(--gold);
-  outline-offset: -3px;
 }
 .draftrow {
   justify-content: space-between;
@@ -2231,9 +2152,6 @@ body {
 }
 .spot .foot strong {
   font-size: 20px;
-}
-.grid .pic {
-  border-radius: 5px;
 }
 .nickname {
   display: flex;

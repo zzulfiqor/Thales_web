@@ -43,11 +43,12 @@ export function Channel({ handle }) {
     </span>
   );
 }
-export function Pic({ p, cls = "" }) {
+export function Pic({ p, cls = "", as: Element = "div", decorative = false }) {
   return p.id < 9 ? (
-    <div
-      role="img"
-      aria-label={p.name}
+    <Element
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : p.name}
+      aria-hidden={decorative || undefined}
       className={"pic " + cls}
       style={{
         "--x": (p.id % 3) * 50 + "%",
@@ -55,9 +56,12 @@ export function Pic({ p, cls = "" }) {
       }}
     />
   ) : (
-    <div className={"pic placeholder " + cls}>
+    <Element
+      className={"pic placeholder " + cls}
+      aria-hidden={decorative || undefined}
+    >
       <Package size={28} />
-    </div>
+    </Element>
   );
 }
 export function Modal({ title, close, children, wide }) {
