@@ -66,8 +66,7 @@ function Connection({ handle, useProfile, dirty }) {
       ) : !profile.enabled ? (
         <>
           <p>
-            Login lewat Meta belum aktif. Kamu bisa mengatur profil simulasi di
-            sini.
+            Login lewat Meta belum aktif. Profil dan draf disimpan di browser ini.
           </p>
           <button className="link" onClick={() => reload(retry + 1)}>
             Periksa lagi
@@ -77,7 +76,7 @@ function Connection({ handle, useProfile, dirty }) {
         <>
           <p>
             Izinkan akses profil dan statistik untuk setiap akun lewat Meta.
-            Publikasi tetap simulasi.
+            Publikasikan thread secara manual di Threads.
           </p>
           {accounts.map(({ id, username }) => (
             <div className="linkedProfile" key={id}>
@@ -171,7 +170,7 @@ export function AccountPage({ data, onSave, local }) {
             required
             onChange={(e) => update({ name: e.target.value })}
           />
-          {!name && (
+          {changed && !name && (
             <small className="error" role="alert">
               Isi nama sapaan.
             </small>
@@ -185,7 +184,7 @@ export function AccountPage({ data, onSave, local }) {
               autoCapitalize="none"
               autoComplete="off"
               spellCheck={false}
-              aria-invalid={!handle}
+              aria-invalid={changed && !handle}
               aria-describedby="handleTip"
               onChange={(e) => update({ handle: e.target.value })}
               onBlur={() => handle && update({ handle })}
@@ -193,7 +192,7 @@ export function AccountPage({ data, onSave, local }) {
               required
             />
           </div>
-          <small id="handleTip" className={!handle ? "error" : ""}>
+          <small id="handleTip" className={changed && !handle ? "error" : ""}>
             {handle
               ? "Nama baru akan ditambahkan sebagai akun aktif. Akun lama tetap tersimpan."
               : "Gunakan 1–30 huruf, angka, garis bawah, atau titik di antara karakter."}
@@ -222,7 +221,7 @@ export function AccountPage({ data, onSave, local }) {
           </fieldset>
           {handle && keep > 0 && (
             <p className="keepPosts">
-              {keep} jadwal yang sudah disetujui tetap memakai akun sebelumnya.
+              {keep} rencana tetap tersimpan di ruang sebelumnya.
             </p>
           )}
           <div className="accountActions">
@@ -351,13 +350,13 @@ function Profiles({ data, onSave, dirty }) {
                 disabled={dirty || h === handle}
                 aria-pressed={h === handle}
                 onClick={() =>
-                  onSave(selectAccount(data, h), "Akun aktif · @" + h)
+                  onSave(selectAccount(data, h), h ? "Akun aktif · @" + h : "Ruang lokal")
                 }
               >
                 {h === handle ? <Check size={16} /> : <ThreadsIcon />}
-                <span>@{h}</span>
+                <span>{h ? "@" + h : "Lokal"}</span>
               </button>
-              {h !== handle && (
+              {h && h !== handle && (
                 <button
                   disabled={dirty || pending}
                   aria-label={"Keluarkan @" + h}

@@ -97,13 +97,6 @@
 .mainNav a[aria-current] svg {
   color: var(--gold);
 }
-.top .sim {
-  color: #c9c2b5;
-}
-.top .sim:hover,
-.top .sim[aria-label="Dijeda"] {
-  color: var(--gold);
-}
 .top .bell.square {
   border: 1px solid #b48b5c55;
   border-radius: 50%;

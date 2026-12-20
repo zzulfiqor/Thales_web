@@ -465,9 +465,6 @@
 .event2 {
   --tone: var(--status-sent);
 }
-.event3 {
-  --tone: var(--status-inactive);
-}
 .eventArrow {
   color: #837e74;
 }
@@ -553,23 +550,6 @@
 .suggestedTimes button:hover {
   background: #fbe6cc;
   border-style: solid;
-}
-.simAdvance {
-  display: flex;
-  justify-content: space-between;
-  gap: 9px;
-  align-items: center;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding: 18px 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.simAdvance .link {
-  font-size: 13px;
-  font-weight: 600;
-  gap: 6px;
-  min-height: 30px;
 }
 .dayEmpty {
   padding: 48px 0;
@@ -664,9 +644,6 @@
   }
   .calEvent {
     min-height: 78px;
-  }
-  .simAdvance {
-    padding-top: 12px;
   }
   .weekList .dateCell {
     min-height: 47px;
@@ -783,9 +760,6 @@
   .suggestedTimes button {
     font-size: 12px;
     padding: 0 9px;
-  }
-  .simAdvance {
-    font-size: 12px;
   }
   .weekList .photoStack .pic {
     width: 22px;

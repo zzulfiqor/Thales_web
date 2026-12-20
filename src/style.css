@@ -243,7 +243,6 @@ nav a[aria-current]:after {
   display: none;
 }
 .profile,
-.sim,
 .link,
 .btn,
 .date,
@@ -273,20 +272,11 @@ nav a[aria-current]:after {
 .profile svg {
   color: var(--muted);
 }
-.sim {
-  font-size: 12px;
-  color: #c5cbd4;
-  letter-spacing: 0.25px;
-}
 .link:hover {
   color: #622c10;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.sim:hover {
-  color: #fff;
-}
-.sim span,
 .dot,
 .date i {
   width: 6px;
@@ -1225,10 +1215,6 @@ details p {
     height: 30px;
     font-size: 12px;
   }
-  .sim {
-    font-size: 11px;
-    gap: 5px;
-  }
   .bar .menu {
     width: 24px;
     margin-right: 5px;
@@ -1474,7 +1460,6 @@ details p {
   color: var(--gold);
   border-radius: 5px;
 }
-.pausebar,
 .batch,
 .draftrow,
 .draftbtn,
@@ -1487,11 +1472,6 @@ details p {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.pausebar {
-  padding-top: 10px;
-  padding-bottom: 10px;
-  justify-content: space-between;
 }
 .hero p button {
   color: var(--gold);

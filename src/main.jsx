@@ -13,11 +13,8 @@ import {
   Settings2,
   Plus,
   Sun,
-  RotateCcw,
-  Bookmark,
   Trash2,
-  Pause,
-  Play,
+  Bookmark,
   Menu,
   BookOpen,
 } from "lucide-react";
@@ -49,7 +46,9 @@ import CompanionProducts from "./CompanionProducts";
 import logo from "../docs/assets/thales-logo-dark.png";
 import {
   seed,
-  clearDemoProducts,
+  prepareWorkspace,
+  currentTime,
+  refreshPlans,
   removeProducts,
   money,
   commission,
@@ -63,7 +62,7 @@ import {
   score,
   fmt,
 } from "./data";
-import { Modal, Pic, Channel, Agenda, Carousel } from "./ui";
+import { Modal, Pic, Agenda, Carousel } from "./ui";
 import { Detail, Composer, Catalog, Add, Drafts } from "./studio";
 const links = [
   ["hari-ini", "Hari ini", LayoutGrid],
@@ -125,22 +124,29 @@ function Brand({ onClick }) {
 function App() {
   const [workspace, write] = useState(() => {
     try {
-      return migrateAccounts(clearDemoProducts(loadWorkspace(localStorage)));
+      return migrateAccounts(prepareWorkspace(loadWorkspace(localStorage)));
     } catch {
       return migrateAccounts(seed());
     }
   });
-  const data = React.useMemo(() => accountView(workspace), [workspace]);
-  const set = (action) => write((prev) => editAccount(prev, action));
+  const [clock, setClock] = useState(currentTime);
+  const data = React.useMemo(
+    () => ({ ...accountView(workspace), ...clock }),
+    [workspace, clock],
+  );
+  const set = (action) => write((prev) => {
+    const { day, now, ...updated } = editAccount(prev, action);
+    return refreshPlans(updated, currentTime());
+  });
   const handles = workspace.threads.handles;
   function changeAccount(next, message) {
     if (activeHandle(next) !== activeHandle(workspace)) {
-      setDay(next.day);
+      setDay(clock.day);
       close();
       menu(false);
     }
     write(next);
-    notify(message || "Akun aktif · @" + activeHandle(next));
+    notify(message || (activeHandle(next) ? "Akun aktif · @" + activeHandle(next) : "Ruang lokal"));
   }
   const [[page, label, provider], route] = useState(getPage),
     [modal, open] = useState(null),
@@ -150,6 +156,23 @@ function App() {
   const [day, setDay] = useState(data.day);
   const [local, allow] = useState(true);
   const navbar = useRef(null);
+  useEffect(() => {
+    let timer;
+    function tick() {
+      clearTimeout(timer);
+      const next = currentTime();
+      setClock(next);
+      write((prev) => refreshPlans(prev, next));
+      setDay((selected) => selected === clock.day ? next.day : selected);
+      timer = setTimeout(tick, 60000 - Date.now() % 60000);
+    }
+    tick();
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [clock.day]);
   useEffect(() => {
     function syncPaperEdge() {
       navbar.current?.toggleAttribute("data-scrolled", window.scrollY > 12);
@@ -265,11 +288,6 @@ function App() {
     close();
     notify(items.length ? "Impor katalog selesai" : "Foto produk ditambahkan");
   }
-  function flip() {
-    set({ ...data, paused: !data.paused });
-    close();
-    notify(data.paused ? "Jadwal kembali aktif" : "Pengiriman dijeda");
-  }
   useEffect(() => {
     const onKey = (e) => {
       if (
@@ -323,7 +341,7 @@ function App() {
     .filter((i) => i.state === 0)
     .sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time));
   const today = data.posts.filter((i) => i.day === data.day),
-    upcoming = today.filter((i) => i.state === 1 && !data.paused);
+    upcoming = today.filter((i) => i.state === 1);
   const greet =
     data.now < "11:00"
       ? "pagi"
@@ -359,32 +377,6 @@ function App() {
     keep(copy);
     resume(copy);
   }
-  function advance() {
-    const active = data.posts
-      .filter(
-        (i) =>
-          i.state === 1 && !data.paused && i.day + i.time > data.day + data.now,
-      )
-      .sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
-    if (!active.length) {
-      notify("Tidak ada jadwal aktif");
-      return;
-    }
-    const { day, time } = active[0],
-      ids = active
-        .filter((i) => i.day === day && i.time === time)
-        .map((i) => i.id);
-    set({
-      ...data,
-      day,
-      now: time,
-      posts: data.posts.map((i) =>
-        ids.includes(i.id) ? { ...i, state: 2, ref: "sim_" + i.id } : i,
-      ),
-    });
-    notify(ids.length + " unggahan terkirim dalam simulasi");
-    setDay(day);
-  }
   function schedule(d) {
     const post = {
       ...d,
@@ -403,19 +395,15 @@ function App() {
     setDay(d.day);
     go("kalender");
     notify(
-      "Terjadwal · " +
+      "Rencana disimpan · " +
         fmt(d.day, { day: "numeric", month: "short" }) +
         " pukul " +
         d.time +
         " WIB",
     );
   }
-  const name = data.name || "Arka";
+  const name = data.name || activeHandle(data);
   const next = upcoming.slice().sort((a, b) => a.time.localeCompare(b.time))[0];
-  const openInfo = () => {
-    menu(false);
-    open({ type: "info", title: "Ruang simulasi" });
-  };
   const cta = (
     <button
       className="btn primary"
@@ -494,7 +482,7 @@ function App() {
           <div className="tools account">
             {handles.length > 1 && (
               <label className="switcher">
-                <span>@{activeHandle(data)}</span>
+                <span>{activeHandle(data) ? "@" + activeHandle(data) : "Lokal"}</span>
                 <ChevronDown size={14} />
                 <select
                   aria-label="Ganti akun Threads"
@@ -505,21 +493,12 @@ function App() {
                 >
                   {handles.map((h) => (
                     <option key={h} value={h}>
-                      @{h}
+                      {h ? "@" + h : "Lokal"}
                     </option>
                   ))}
                 </select>
               </label>
             )}
-            <button
-              className="sim"
-              aria-label={data.paused ? "Dijeda" : "Simulasi"}
-              title="Ruang simulasi"
-              onClick={openInfo}
-            >
-              <span />
-              {data.paused ? "Dijeda" : "Simulasi"}
-            </button>
             <Notifications
               key={activeHandle(data)}
               {...{ data, modal, detail }}
@@ -541,7 +520,7 @@ function App() {
               onClick={() => menu(false)}
             >
               <span>
-                {Array.from(name).slice(0, 2).join("").toLocaleUpperCase("id")}
+                {Array.from(name || "T").slice(0, 2).join("").toLocaleUpperCase("id")}
               </span>
               <Settings2 size={17} />
             </a>
@@ -561,15 +540,6 @@ function App() {
           ulang.
         </p>
       )}
-      {data.paused && (
-        <div className="container pausebar">
-          Jadwal Threads dijeda.
-          <button className="link" onClick={flip}>
-            <Play size={15} />
-            Aktifkan
-          </button>
-        </div>
-      )}
       {page === "hari-ini" ? (
         <>
           <div className="hero">
@@ -582,7 +552,7 @@ function App() {
                 {data.now.replace(":", ".")} WIB
               </div>
               <h1>
-                Selamat {greet}, <em>{name}.</em>
+                Selamat {greet}{name && <em>, {name}</em>}.
               </h1>
               <p>
                 {pending.length ? (
@@ -595,9 +565,7 @@ function App() {
                 ) : (
                   "Semua sudah dicek. "
                 )}
-                {data.paused ? (
-                  "Jadwal sedang dijeda."
-                ) : next ? (
+                {next ? (
                   <button className="nextPost" onClick={() => detail(next)}>
                     Berikutnya pukul {next.time.replace(":", ".")}.
                   </button>
@@ -640,7 +608,7 @@ function App() {
           </main>
         </>
       ) : page === "kalender" ? (
-        <Calendar {...{ data, detail, create, advance, day, setDay, cta }} />
+        <Calendar {...{ data, detail, create, day, setDay, cta }} />
       ) : page === "statistik" ? (
         <Stats
           data={data}
@@ -839,71 +807,6 @@ function App() {
               <button className="btn danger" onClick={() => confirmRemoval([p])}>
                 <Trash2 /> Hapus produk
               </button>
-            </div>
-          )}
-          {modal.type === "info" && (
-            <div className="stack">
-              <div className="btwn">
-                <Channel handle={activeHandle(data)} />
-                <button className="btn" onClick={flip}>
-                  {data.paused ? <Play /> : <Pause />}
-                  {data.paused ? "Aktifkan" : "Jeda jadwal"}
-                </button>
-              </div>
-              <button className="btn" onClick={() => go("akun-threads")}>
-                <Settings2 />
-                Pengaturan akun Threads
-              </button>
-              <small>
-                Pintasan keyboard · N untuk menulis, / untuk pencarian.
-              </small>
-              <p>
-                Ini ruang latihan dengan tanggal dan waktu simulasi. Perubahan
-                hanya disimpan di browser ini. Tidak ada kiriman atau komisi
-                nyata.
-              </p>
-              <p>
-                Untuk mencoba publikasi, jadwalkan konten lalu pilih “Jalankan
-                jadwal berikutnya” di Kalender.
-              </p>
-              <button className="btn" onClick={() => go("kalender")}>
-                <CalendarDays />
-                Buka kalender
-              </button>
-              <button
-                className="link"
-                onClick={() =>
-                  open({ type: "reset", title: "Reset simulasi?" })
-                }
-              >
-                <RotateCcw size={16} />
-                Reset simulasi
-              </button>
-            </div>
-          )}
-          {modal.type === "reset" && (
-            <div className="stack">
-              <p>
-                Pengaturan akun, suntingan, produk tambahan, dan jadwal di
-                browser ini akan kembali ke data awal. Sesi login Threads
-                terpisah dari data simulasi.
-              </p>
-              <div className="actions">
-                <button className="btn" onClick={close}>
-                  Batal
-                </button>
-                <button
-                  className="btn primary"
-                  onClick={() => {
-                    write(migrateAccounts(seed()));
-                    setDay(seed().day);
-                    go("hari-ini");
-                    notify("Simulasi direset");
-                  }}
-                >
-                  Reset simulasi
-                </button>
-              </div>
             </div>
           )}
         </Modal>

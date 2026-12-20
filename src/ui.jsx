@@ -15,9 +15,8 @@ import {
   CheckCircle2,
   ArrowRight,
   PenLine,
-  PauseCircle,
 } from "lucide-react";
-import { fmt, money, score, commission, status } from "./data";
+import { fmt, money, commission, status } from "./data";
 
 import { postHandle, activeHandle } from "./account";
 export function ThreadsIcon() {
@@ -37,9 +36,9 @@ export function ThreadsIcon() {
 }
 export function Channel({ handle }) {
   return (
-    <span className="channel ch0" title={"@" + handle}>
+    <span className="channel ch0" title={handle ? "@" + handle : "Draf lokal"}>
       <ThreadsIcon />
-      <span>@{handle}</span>
+      <span>{handle ? "@" + handle : "Lokal"}</span>
     </span>
   );
 }
@@ -189,15 +188,12 @@ export function Carousel({ items, create, saved, toggle, product }) {
     </aside>
   );
 }
-export function Badge({ item, paused }) {
-  const hold = item.state === 1 && paused,
-    Icon = hold
-      ? PauseCircle
-      : [AlertCircle, Clock3, CheckCircle2, X][item.state];
+export function Badge({ item }) {
+  const Icon = [AlertCircle, Clock3, CheckCircle2, X][item.state];
   return (
-    <span className={"badge s" + (hold ? 3 : item.state)}>
+    <span className={"badge s" + item.state}>
       <Icon size={15} />
-      {hold ? "Dijeda" : status[item.state]}
+      {status[item.state]}
     </span>
   );
 }
@@ -247,7 +243,7 @@ export function List({ data, rows, detail, dates = false, timeline = false }) {
                   {item.parts[0]}
                 </small>
               </span>
-              <Badge item={item} paused={data.paused} />
+              <Badge item={item} />
               <ChevronRight className="chev" size={17} />
             </button>
           </React.Fragment>

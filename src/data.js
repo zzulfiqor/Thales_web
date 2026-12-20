@@ -1,4 +1,4 @@
-export const status = ["Perlu dicek", "Terjadwal", "Terkirim", "Dibatalkan"];
+export const status = ["Perlu dicek", "Direncanakan", "Dikonfirmasi", "Dibatalkan"];
 export const money = (n) => "Rp" + n.toLocaleString("id-ID");
 export const score = (p) =>
   p.rating
@@ -27,17 +27,46 @@ export const finalText = (p, text) =>
   text.trim() +
   "\n\n" +
   money(p.price) +
-  " · " +
-  p.url +
-  "\n\nTautan afiliasi. Saya bisa menerima komisi dari pembelianmu.";
+  (p.url && !p.url.startsWith("https://example.invalid/")
+    ? " · " + p.url + "\n\nTautan afiliasi. Saya bisa menerima komisi dari pembelianmu."
+    : "");
+
+const wib = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit",
+  day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+export function currentTime(date = new Date()) {
+  const { year, month, day, hour, minute } = Object.fromEntries(
+    wib.formatToParts(date).map(({ type, value }) => [type, value]),
+  );
+  return { day: [year, month, day].join("-"), now: hour + ":" + minute };
+}
+
+export function refreshPlans(workspace, { day, now }) {
+  const due = (p) => p.state === 1 && p.day + p.time <= day + now;
+  if (!workspace.posts.some(due)) return workspace;
+  return {
+    ...workspace,
+    posts: workspace.posts.map((p) => due(p) ? { ...p, state: 0 } : p),
+  };
+}
+
+export function prepareWorkspace(input) {
+  const { paused, day, now, ...workspace } = clearDemoProducts(input);
+  // Legacy local confirmations are not evidence of publication.
+  const posts = workspace.posts.map((p) =>
+    p.state === 2 && (!p.ref || String(p.ref).startsWith("sim_"))
+      ? { ...p, state: 0, ref: "" }
+      : p
+  );
+  return refreshPlans({ ...workspace, posts }, currentTime());
+}
 export function seed() {
   return {
     products: [],
     posts: [],
-    day: "2026-12-17",
-    now: "16:20",
     saved: [],
-    paused: false,
     drafts: [],
   };
 }
@@ -87,14 +116,13 @@ export function loadWorkspace(store) {
   if (current) return JSON.parse(current);
   const prior = JSON.parse(store.getItem("thales:demo-v1"));
   if (!prior) return seed();
-  const { products, saved, day, now, posts, draft, paused } = prior;
+  const { products, saved, day, now, posts, draft } = prior;
   // Keep only the original Threads destination (index zero). Do not change the old workspace.
   return {
     products,
     saved,
     day,
     now,
-    paused: !!paused[0],
     posts: posts
       .filter((i) => i.ch === 0)
       .map(({ ch, text, ...item }) => ({ ...item, parts: [text] })),
@@ -173,7 +201,7 @@ export function conflict(data, slot, ignoreId) {
   const { day, time } = slot;
   const ids = productIds(slot);
   if (!day || !time || day + time <= data.day + data.now)
-    return "Pilih waktu setelah jam simulasi.";
+    return "Pilih waktu setelah waktu saat ini (WIB).";
   const active = data.posts.filter((i) => i.id !== ignoreId && i.state !== 3);
   const today = active.filter((i) => i.day === day);
   if (today.length >= dayLimit)

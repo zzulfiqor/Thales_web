@@ -288,7 +288,7 @@ export function Add({ save }) {
           price: +v.price,
           fee: +v.fee,
           tip: v.tip.trim(),
-          url: v.url || "https://example.invalid/produk",
+          url: v.url.trim(),
           id: Date.now(),
         });
       }}
@@ -353,7 +353,7 @@ export function Add({ save }) {
         />
       </label>
       <p className="muted">
-        Data tersimpan di browser ini. Gunakan tautan contoh untuk simulasi.
+        Produk disimpan di browser ini.
       </p>
       <button className="btn primary">Simpan produk</button>
     </form>
@@ -726,14 +726,10 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
           time={d.time}
           choose={change}
         />
-        {(blocked || data.paused) && (
-          <small role="alert" className="error">
-            {blocked || "Jadwal dijeda. Aktifkan kembali lewat menu Simulasi."}
-          </small>
-        )}
+        {blocked && <small role="alert" className="error">{blocked}</small> }
       </div>
       {preview && (
-        <small>Simulasi lokal. Thread ini tidak dikirim ke akun asli.</small>
+        <small>Kalender menyimpan rencana di browser ini. Publikasikan sendiri di Threads.</small>
       )}
       <div className="composerActions">
         <small>
@@ -752,11 +748,11 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
               </button>
               <button
                 className="btn primary"
-                disabled={!!blocked || data.paused || invalid}
+                disabled={!!blocked || invalid}
                 onClick={() => submit(d)}
               >
                 <CalendarDays />
-                Setujui &amp; jadwalkan
+                Simpan di kalender
               </button>
             </>
           ) : (
@@ -796,7 +792,7 @@ export function Detail({ item, data, update, duplicate }) {
   function reschedule() {
     const reason = conflict(data, { ...item, day: date, time }, item.id);
     if (reason) return warn(reason);
-    update({ ...item, day: date, time }, "Jadwal diubah");
+    update({ ...item, state: 1, day: date, time }, "Jadwal diubah");
   }
   return (
     <div className="stack">
@@ -812,7 +808,7 @@ export function Detail({ item, data, update, duplicate }) {
       <div className="post">
         <div className="btwn">
           <Channel handle={postHandle(item)} />
-          <Badge {...{ item, paused: data.paused }} />
+          <Badge item={item} />
         </div>
         <Preview texts={entryTexts(data, item)} />
       </div>
@@ -821,39 +817,35 @@ export function Detail({ item, data, update, duplicate }) {
           <div>
             <h3>Sudah terbit di Threads?</h3>
             <p>
-              Threads belum memberi konfirmasi. Di simulasi ini, unggahan sudah
-              terbit. Masukkan ID untuk menandainya tanpa mengirim ulang.
+              Setelah memposting secara manual, masukkan ID unggahan untuk mencatatnya di riwayat.
             </p>
           </div>
           <label>
             ID unggahan Threads
             <input
-              placeholder="sim_183092"
+              placeholder="ID unggahan" inputMode="numeric"
               value={ref}
               onChange={(e) => edit(e.target.value)}
             />
           </label>
-          <button className="link" onClick={() => edit("sim_183092")}>
-            Gunakan ID contoh
-          </button>
           <button
             className="btn primary"
-            disabled={!ref.trim()}
+            disabled={!/^\d+$/.test(ref.trim())}
             onClick={() =>
               update(
                 { ...item, state: 2, ref: ref.trim() },
-                "Unggahan Threads dikonfirmasi",
+                "ID unggahan dicatat",
               )
             }
           >
-            <Check /> Konfirmasi terbit
+            <Check /> Catat sebagai terbit
           </button>
         </>
       )}
-      {item.state === 1 &&
+      {(item.state === 1 || item.state === 0) &&
         (cancel ? (
           <>
-            <p>Batalkan jadwal Threads untuk produk ini?</p>
+            <p>Hapus rencana ini dari kalender lokal?</p>
             <div className="actions">
               <button className="btn" onClick={() => ask(false)}>
                 Kembali
@@ -925,7 +917,7 @@ export function Detail({ item, data, update, duplicate }) {
         </button>
       )}
       {item.state === 2 && (
-        <p className="notice">ID unggahan simulasi · {item.ref}</p>
+        <p className="notice">ID unggahan Threads · {item.ref}</p>
       )}
     </div>
   );

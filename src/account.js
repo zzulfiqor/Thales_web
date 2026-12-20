@@ -1,4 +1,3 @@
-export const sampleHandle = "ruangkos";
 export function parseHandle(input) {
   let handle = input.trim();
   if (/^(?:https:\/\/)?(?:www\.)?threads\.(?:net|com)\//i.test(handle)) {
@@ -20,12 +19,12 @@ export function parseHandle(input) {
 }
 
 export function activeHandle(data) {
-  return data.threads?.handle || sampleHandle;
+  return data.threads?.handle || "";
 }
-export const postHandle = (post) => post.handle || sampleHandle;
+export const postHandle = (post) => post.handle || "";
 export function accountDefaults(data) {
   return {
-    name: data.name || "Arka",
+    name: data.name || "",
     handle: activeHandle(data),
     format: data.threads?.format || "Singkat",
   };
@@ -45,16 +44,18 @@ export function accountChanges(data, values) {
 }
 
 export function migrateAccounts(data) {
-  const handle = activeHandle(data);
-  const drafts = data.drafts.map((d) => ({ ...d, handle: d.handle || handle }));
-  const handles = data.threads?.handles || [
-    ...new Set([
-      handle,
-      ...data.posts.map(postHandle),
-      ...drafts.map(postHandle),
-    ]),
-  ];
-  return { ...data, drafts, threads: { ...data.threads, handle, handles } };
+  const { clocks, ...threads } = data.threads || {};
+  // Older workspaces started with a placeholder account.
+  const legacy = !data.name && !threads.localVersion;
+  const normalize = (h) => legacy && h === "ruangkos" ? "" : h ?? "";
+  const handle = normalize(threads.handle);
+  const drafts = data.drafts.map((d) => ({ ...d, handle: normalize(d.handle ?? handle) }));
+  const posts = data.posts.map((p) => ({ ...p, handle: normalize(p.handle) }));
+  const handles = [...new Set([
+    handle,
+    ...(threads.handles?.map(normalize) ?? [...posts, ...drafts].map(postHandle)),
+  ])];
+  return { ...data, drafts, posts, threads: { ...threads, handle, handles, localVersion: 1 } };
 }
 
 export function addAccounts(data, input) {
@@ -73,21 +74,14 @@ export function addAccounts(data, input) {
   return { workspace: { ...data, threads: { ...data.threads, handles } } };
 }
 
-// Keep simulation clocks independent so advancing one schedule never sends another.
 export function selectAccount(data, handle) {
-  const current = migrateAccounts(data);
-  const { threads, day, now, paused } = current;
-  if (threads.handle === handle) return current;
-  const clocks = { ...threads.clocks, [threads.handle]: { day, now, paused } };
+  const { threads } = data;
+  if (threads.handle === handle) return data;
   return {
-    ...current,
-    ...(Object.hasOwn(clocks, handle)
-      ? clocks[handle]
-      : { day, now, paused: false }),
+    ...data,
     threads: {
       ...threads,
       handle,
-      clocks,
       handles: [...new Set([...threads.handles, handle])],
     },
   };
