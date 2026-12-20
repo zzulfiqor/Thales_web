@@ -15,6 +15,7 @@ import {
   Sun,
   RotateCcw,
   Bookmark,
+  Trash2,
   Pause,
   Play,
   Menu,
@@ -48,6 +49,8 @@ import CompanionProducts from "./CompanionProducts";
 import logo from "../docs/assets/thales-logo-dark.png";
 import {
   seed,
+  clearDemoProducts,
+  removeProducts,
   money,
   commission,
   storage,
@@ -122,7 +125,7 @@ function Brand({ onClick }) {
 function App() {
   const [workspace, write] = useState(() => {
     try {
-      return migrateAccounts(loadWorkspace(localStorage));
+      return migrateAccounts(clearDemoProducts(loadWorkspace(localStorage)));
     } catch {
       return migrateAccounts(seed());
     }
@@ -232,10 +235,19 @@ function App() {
     const draft = makeSeries(data, items);
     create(items[0], draft.day, draft);
   }
+  function confirmRemoval(items, onDone) {
+    open({
+      type: "removeProducts",
+      title: items.length === 1 ? "Hapus produk?" : "Hapus " + items.length + " produk?",
+      items,
+      onDone,
+    });
+  }
   function importProducts(items, photos = []) {
     set((prev) => {
-      const urls = new Set(prev.products.map((p) => p.url));
-      const keys = new Set(prev.products.map((p) => p.sourceKey));
+      const visible = prev.products.filter((p) => !p.removed);
+      const urls = new Set(visible.map((p) => p.url));
+      const keys = new Set(visible.map((p) => p.sourceKey));
       const firstId =
         Math.max(Date.now(), ...prev.products.map((p) => p.id)) + 1;
       const added = items.filter(
@@ -245,7 +257,8 @@ function App() {
         ...prev,
         products: [
           ...added.map((p, i) => ({ ...p, id: firstId + i })),
-          ...applyMissingPhotos(prev.products, photos),
+          ...applyMissingPhotos(visible, photos),
+          ...prev.products.filter((p) => p.removed),
         ],
       };
     });
@@ -301,7 +314,11 @@ function App() {
     close();
     notify(message);
   };
-  const catalog = { data, toggle, product, add };
+  const products = React.useMemo(
+    () => data.products.filter((p) => !p.removed),
+    [data.products],
+  );
+  const catalog = { data: { ...data, products }, toggle, product, add };
   const pending = data.posts
     .filter((i) => i.state === 0)
     .sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time));
@@ -315,7 +332,7 @@ function App() {
         : data.now < "18:00"
           ? "sore"
           : "malam";
-  const shortlist = data.products
+  const shortlist = products
     .filter((p) => p.rating)
     .sort((a, b) => score(b) - score(a))
     .slice(0, 5);
@@ -606,10 +623,20 @@ function App() {
           </div>
           <main className="container home">
             <Agenda {...{ data, go, detail }} />
-            <Carousel
-              items={shortlist}
-              {...{ create, toggle, product, saved: data.saved }}
-            />
+            {shortlist.length ? (
+              <Carousel
+                items={shortlist}
+                {...{ create, toggle, product, saved: data.saved }}
+              />
+            ) : (
+              <aside className="stack">
+                <h2>Produk</h2>
+                <p>{products.length ? "Pilih produk untuk mulai menulis." : "Katalog masih kosong."}</p>
+                <button className="btn" onClick={() => go("produk")}>
+                  <Package /> Buka katalog
+                </button>
+              </aside>
+            )}
           </main>
         </>
       ) : page === "kalender" ? (
@@ -639,10 +666,10 @@ function App() {
           {page === "produk" && (
             <>
               <CompanionProducts
-                products={data.products}
+                products={products}
                 save={importProducts}
               />
-              <Catalog {...catalog} batch={batch} series={series} />
+              <Catalog {...catalog} batch={batch} series={series} remove={confirmRemoval} />
             </>
           )}
           {page === "draf" && (
@@ -678,7 +705,7 @@ function App() {
             />
           )}
           {modal.type === "import" && (
-            <ProductImport products={data.products} save={importProducts} />
+            <ProductImport products={products} save={importProducts} />
           )}
           {modal.type === "detail" && (
             <Detail item={modal.item} {...{ data, update, duplicate }} />
@@ -728,6 +755,31 @@ function App() {
                   }}
                 >
                   Hapus draf
+                </button>
+              </div>
+            </div>
+          )}
+          {modal.type === "removeProducts" && (
+            <div className="stack">
+              <p>
+                <strong>{modal.items.slice(0, 3).map((item) => item.name).join(", ")}</strong>
+                {modal.items.length > 3 && " dan " + (modal.items.length - 3) + " lainnya"}
+                {" "}akan dihapus dari katalog dan daftar tersimpan semua akun di browser ini.
+              </p>
+              <p>Draf, jadwal, dan riwayat tetap menyimpan informasi produk yang digunakan.</p>
+              <div className="actions">
+                <button className="btn" onClick={close}>Batal</button>
+                <button
+                  className="btn danger"
+                  onClick={() => {
+                    const ids = modal.items.map((item) => item.id);
+                    write((prev) => removeProducts(prev, ids));
+                    modal.onDone?.();
+                    close();
+                    notify(ids.length + " produk dihapus dari katalog");
+                  }}
+                >
+                  <Trash2 /> Hapus
                 </button>
               </div>
             </div>
@@ -784,6 +836,9 @@ function App() {
                   Tulis thread
                 </button>
               </div>
+              <button className="btn danger" onClick={() => confirmRemoval([p])}>
+                <Trash2 /> Hapus produk
+              </button>
             </div>
           )}
           {modal.type === "info" && (
@@ -822,7 +877,7 @@ function App() {
                 }
               >
                 <RotateCcw size={16} />
-                Kembalikan data contoh
+                Reset simulasi
               </button>
             </div>
           )}

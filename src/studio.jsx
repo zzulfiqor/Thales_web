@@ -94,7 +94,7 @@ function ProductCard({ p, mode, selected, saved, onOpen, onSave }) {
   );
 }
 
-export function Catalog({ data, toggle, product, add, select, batch, series }) {
+export function Catalog({ data, toggle, product, add, select, batch, series, remove }) {
   const [picking, pick] = useState(false),
     [ids, choose] = useState([]);
   const picked = () => ids.map((id) => data.products.find((p) => p.id === id));
@@ -107,11 +107,12 @@ export function Catalog({ data, toggle, product, add, select, batch, series }) {
     [sort, order] = useState("Skor tertinggi"),
     [fav, setFav] = useState(false),
     [price, limit] = useState("");
+  const category = data.products.some((p) => p.cat === cat) ? cat : "Semua kategori";
   const items = data.products
     .filter(
       (p) =>
         (!fav || data.saved.includes(p.id)) &&
-        (cat === "Semua kategori" || p.cat === cat) &&
+        (category === "Semua kategori" || p.cat === category) &&
         (!price || p.price <= Number(price)) &&
         p.name.toLowerCase().includes(q.toLowerCase()),
     )
@@ -137,7 +138,7 @@ export function Catalog({ data, toggle, product, add, select, batch, series }) {
         </label>
         <select
           aria-label="Kategori"
-          value={cat}
+          value={category}
           onChange={(e) => setCat(e.target.value)}
         >
           {["Semua kategori", ...new Set(data.products.map((p) => p.cat))].map(
@@ -200,6 +201,17 @@ export function Catalog({ data, toggle, product, add, select, batch, series }) {
             Pilih semua hasil
           </button>
           <div className="batchActions">
+            <button
+              className="btn danger"
+              disabled={!ids.length}
+              onClick={() => remove(picked(), () => {
+                choose([]);
+                pick(false);
+                setCat("Semua kategori");
+              })}
+            >
+              <Trash2 /> Hapus
+            </button>
             {series && (
               <button
                 className="btn"
@@ -235,7 +247,9 @@ export function Catalog({ data, toggle, product, add, select, batch, series }) {
           />
         ))}
       </div>
-      {!items.length && (
+      {!data.products.length ? (
+        <div className="empty">Katalog masih kosong. Tambahkan produk untuk memulai.</div>
+      ) : !items.length && (
         <div className="empty">
           Produk tidak ditemukan.
           <button
