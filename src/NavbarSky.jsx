@@ -172,8 +172,10 @@ export default function NavbarSky() {
     if (!ctx) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame, timer, previousPattern;
+    let position = Math.random();
 
     function play(constellation = false) {
+      canvas.toggleAttribute("data-constellation", constellation);
       const { clientWidth: width, clientHeight: height } = canvas;
       if (!width || !height) return;
       const density = Math.min(window.devicePixelRatio || 1, 2);
@@ -185,9 +187,14 @@ export default function NavbarSky() {
       if (constellation) {
         const pattern = pickPattern(previousPattern);
         previousPattern = pattern;
+        // Wrap around so each appearance moves at least 30% of the free span.
+        position = (position + 0.3 + Math.random() * 0.4) % 1;
+        const span = Math.min(146, width * 0.4);
+        const left = 8 + position * (width - span - 16);
+        const top = height * (0.1 + Math.random() * 0.48);
         const stars = varyPattern(pattern).map(([x, y]) => [
-          width * 0.3 + x * Math.min(146, width * 0.58),
-          height * (0.1 + y * 0.32),
+          left + x * span,
+          top + y * height * 0.32,
         ]);
         draw = (progress) =>
           drawConstellation(ctx, stars, pattern.closed, progress);
