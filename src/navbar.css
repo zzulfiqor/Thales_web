@@ -20,6 +20,10 @@
     inset-inline-end: 12px;
   }
 }
+.navbarSky[data-constellation] {
+  inset-inline: 0;
+  width: 100%;
+}
 @media (prefers-reduced-motion: reduce) {
   .navbarSky {
     display: none;
