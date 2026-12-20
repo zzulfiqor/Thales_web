@@ -54,7 +54,7 @@ function ThreadsSteps() {
             Meta for Developers
           </External>{" "}
           dan pilih use case Threads. Siapkan izin <code>threads_basic</code>{" "}
-          dan <code>threads_manage_insights</code>. Jika aplikasi masih dalam
+          <code>threads_manage_insights</code> dan <code>threads_content_publish</code>. Jika aplikasi masih dalam
           mode pengembangan, beri akses ke akun yang akan kamu hubungkan di
           Meta.
         </p>
@@ -85,6 +85,15 @@ function ThreadsSteps() {
           <b>Hubungkan Threads</b>, lalu izinkan akses di Meta. Untuk
           menyambungkan Shopee berikutnya, catat <b>ID integrasi</b> dari kartu
           akun pemilik.
+        </p>
+      </li>
+      <li>
+        <h3>Aktifkan publikasi otomatis</h3>
+        <p>
+          Pasang migrasi Supabase dan penjadwal sesuai panduan publikasi di repositori.
+          Tambahkan ID akun ke <code>THREADS_PUBLISH_IDS</code>, lalu hubungkan ulang.
+          Di editor, pilih Tinjau thread dan konfirmasi akun serta waktu. Simpan lokal
+          hanya mencatat rencana di browser. Antrean otomatis tetap berjalan saat browser ditutup.
         </p>
       </li>
     </>
@@ -200,7 +209,7 @@ export default function Tutorial({ provider }) {
         <p className="muted">
           {shopee
             ? "Hubungkan API resmi atau gunakan Companion untuk membaca rekomendasi yang tampil di browser apabila diizinkan Shopee."
-            : "Hubungkan profil dan akses statistik. Publikasikan thread secara manual di Threads."}
+            : "Hubungkan akun untuk statistik dan publikasi teks. Periksa status antrean di Kalender."}
         </p>
         <ol className="tutorialSteps">
           {shopee ? <ShopeeSteps /> : <ThreadsSteps />}

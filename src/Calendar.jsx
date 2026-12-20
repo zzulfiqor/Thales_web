@@ -1,3 +1,4 @@
+import { Queue } from "./Publishing";
 import { copyMonth, turnMonth } from "./pageTurn";
 import React, { useLayoutEffect, useRef, useState, useMemo } from "react";
 import {
@@ -364,6 +365,7 @@ export function Calendar({ data, day, setDay, detail, create, cta }) {
         </div>
         {cta}
       </header>
+      <Queue key={activeHandle(data)} handle={activeHandle(data)} />
       <div className="calendarLayout">
         <CalendarSheet {...{ data, day, setDay, weekly, days, products }} />
         <DaySchedule

@@ -31,6 +31,7 @@ const styles = [
 const results = {
   ok: "Akun Threads berhasil terhubung.",
   cancelled: "Login dibatalkan. Pengaturanmu tetap sama.",
+  disconnect_failed: "Koneksi belum diputus. Periksa antrean dan coba lagi.",
   closed: "Sesi Threads di browser ini sudah ditutup.",
   disabled: "Login Threads belum aktif di server.",
   invalid: "Sesi login tidak cocok atau sudah berakhir. Coba lagi.",
@@ -75,14 +76,15 @@ function Connection({ handle, useProfile, dirty }) {
       ) : (
         <>
           <p>
-            Izinkan akses profil dan statistik untuk setiap akun lewat Meta.
-            Publikasikan thread secara manual di Threads.
+            {profile.publishing
+              ? "Hubungkan ulang akun untuk memberi izin publikasi. Hanya thread yang kamu setujui yang masuk antrean."
+              : "Akses profil dan statistik aktif. Publikasi otomatis belum dikonfigurasi."}
           </p>
-          {accounts.map(({ id, username }) => (
+          {accounts.map(({ id, username, publish }) => (
             <div className="linkedProfile" key={id}>
               <b>@{username}</b>
               <small>
-                ID integrasi <code>{id}</code>
+                ID integrasi <code>{id}</code> · {publish ? "Publikasi diizinkan" : "Baca saja"}
               </small>
               {username !== handle && (
                 <button
@@ -93,10 +95,13 @@ function Connection({ handle, useProfile, dirty }) {
                   Gunakan @{username}
                 </button>
               )}
-              <form action={"/api/threads?disconnect=" + id} method="post">
+              <form action={"/api/threads?disconnect=" + id} method="post"
+                onSubmit={(e) => {
+                  if (publish && !window.confirm("Putuskan akun dan batalkan semua publikasi yang masih mengantre?")) e.preventDefault();
+                }}>
                 <button type="submit" className="link" disabled={dirty}>
                   <Unlink size={14} />
-                  Putuskan sesi
+                  Putuskan akun
                 </button>
               </form>
             </div>
