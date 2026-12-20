@@ -20,6 +20,10 @@
     inset-inline-end: 12px;
   }
 }
+.navbarSky[data-constellation] {
+  inset-inline: 0;
+  width: 100%;
+}
 @media (prefers-reduced-motion: reduce) {
   .navbarSky {
     display: none;
@@ -148,9 +152,6 @@
     position: relative;
     padding-inline: 9px;
     background: #10182450;
-    box-shadow:
-      inset 1px 0 #c2966330,
-      inset -1px 0 #c2966330;
   }
   .top .mainNav > a {
     min-height: 36px;
