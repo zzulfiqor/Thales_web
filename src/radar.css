@@ -1,0 +1,55 @@
+.radarIcon { position:relative; display:inline-flex; color:#e3b876; flex-shrink:0 }
+.radarIcon::after {
+  content:""; position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(transparent 265deg,#ecbf744a 351deg,#ffda92 360deg);
+  animation:radarSweep 6s linear infinite;
+}
+@keyframes radarSweep { to {transform:rotate(1turn)} }
+@media (prefers-reduced-motion:reduce){.radarIcon::after{display:none}}
+.radarCount { font-size:10px; background:#efc782; color:#111925; border-radius:12px; padding:1px 4px }
+.radarLayout {display:grid;grid-template-columns:minmax(0,1fr) minmax(242px,26%); gap:26px;align-items:start}
+.radarCard,.radarSearch {
+  background:#fffdf7; border:1px solid #d9cebb; border-radius:12px;
+  padding:clamp(16px,2.2vw,28px);margin-bottom:16px; overflow-wrap:anywhere;
+}
+.radarSearch {background:#101b2b; color:#f9f3e7; border-color:#263348}
+.radarSearch form,.radarSearch label,.radarTools,.radarTools button,.radarCard footer,
+.radarHeading,.radarTerm,.radarTags,.radarCard header a,.radarCheck {
+  display:flex;gap:10px;align-items:center;
+}
+.radarSearch form,.radarTools,.radarHeading,.radarCard footer,.radarTags {flex-wrap:wrap}
+.radarSearch form label {background:#fffdf7;color:#5d554c;border-radius:7px;padding-left:13px;flex:1 1 180px;min-width:0}
+.radarSearch form input {width:100%;min-width:0; background:transparent; border:0; padding:12px 5px}
+.radarSearch .primary {background:#edc37f;color:#172032;border-color:#edc37f;min-height:44px}
+.radarTools {margin-top:15px;gap:6px}
+.radarTools button {border-radius:6px;color:#e6e0d7;padding:7px 10px;font-size:13px}
+.radarTools button[aria-pressed=true]{background:#ffffff18;color:#ffda9e}
+.radarTools button:last-child,.radarHeading label,.radarCard header a {margin-left:auto}
+.radarHeading {margin:25px 0 14px}
+.radarCheck {font-size:13px;flex-direction:row;cursor:pointer;gap:6px}
+.radarCheck input[type=checkbox] {width:16px;height:16px;accent-color:#865219;margin:0}
+.radarCard header {justify-content:flex-start;flex-wrap:wrap;gap:10px}
+.radarCard header a {font-size:13px;gap:3px}
+.radarCard p,.radarReply blockquote {white-space:pre-wrap;line-height:1.6;margin:16px 0;color:#413c34}
+.radarCard footer,.radarTerm {justify-content:space-between}
+.radarCard footer {border-top:1px solid var(--line);margin-top:17px;padding-top:15px; font-size:14px}
+.radarCard small {font-size:12px;color:#776a5c}
+.radarTags {gap:6px}
+.radarTags span {font-size:12px;border-radius:5px;background:#f5ebda;padding:4px 8px;color:#805019}
+.radarTerm {border-bottom:1px solid var(--line);padding:11px 0}
+.radarTerm button {text-align:left;overflow-wrap:anywhere;min-height:32px}
+.radarLayout aside small {display:block;margin-top:12px;line-height:1.6}
+.radarLayout aside p {font-size:14px}
+.radarLayout aside hr {border:0;border-top:1px solid var(--line);margin:20px 0}
+.radarReply {overflow-wrap:anywhere}
+.radarReply blockquote {max-height:150px;overflow:auto;margin:0;border-left:2px solid #b0844d;padding-left:15px}
+.radarIdeas {display:grid;gap:6px}
+.radarIdeas button {font-size:14px;line-height:1.45; text-align:left;padding:10px 13px;background:#f7efe0;border:1px solid transparent;border-radius:7px}
+.radarIdeas button:hover {border-color:#b0844d}
+@media(max-width:800px){.radarLayout{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(min-width:941px) and (max-width:1230px){
+  .top .bar .mainNav {gap:2px;padding-inline:0}
+  .top .bar .mainNav>a {padding-inline:4px;gap:4px}
+  .top .bar .mainNav>a>svg {display:none}
+  .top .bar,.top .bar:has(.switcher) {gap:12px}
+}

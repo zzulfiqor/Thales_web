@@ -148,3 +148,32 @@ test("a container still processing is reused, not re-created",async()=>{
   await tick();
   assert.equal(calls[1].params.creation_id,"101");
 });
+
+test("Radar requires separate authorization, explicit approval and a single verified target",async()=>{
+  const request={...job,parts:["reply"]};
+  await assert.rejects(publications(account, request, "777"),/invalid/);
+  const session={...account,radar:true};
+  await assert.rejects(publications(session,{...request,requestId:"radar_777"}),/invalid/);
+  await assert.rejects(publications(session,{...request,approved:false},"777"),/invalid/);
+  await assert.rejects(publications(session,job,"777"),/invalid/);
+  assert.equal(calls.length,0);
+  const result=await publications(session,request,"777");
+  assert.equal(result.job.state,"sent");
+  assert.equal(calls[0].params.reply_to_id,"777");
+  assert.equal(result.job.replyTo,"777");
+  await publications(session,request,"777");
+  await assert.rejects(publications(session,{...request,parts:["other"]},"777"),/changed/);
+  assert.equal(calls.length,2);
+});
+
+test("Radar OAuth scopes are opt-in",async()=>{
+  for(const radar of [false,true]){
+    const headers={};
+    const res={setHeader(k,v){headers[k]=v},end(){}};
+    await handler({method:"POST",url:"/api/threads?connect"+(radar?"&radar":""),
+      headers:{origin:"https://thales-web.vercel.app",host:"thales-web.vercel.app"}},res);
+    const scopes=new URL(headers.Location).searchParams.get("scope").split(",");
+    assert.equal(scopes.includes("threads_keyword_search"),radar);
+    assert.equal(scopes.includes("threads_manage_replies"),radar);
+  }
+});

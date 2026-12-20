@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutGrid,
+  Radar,
   Package,
   PenLine,
   CalendarDays,
@@ -25,6 +26,8 @@ import "./style.css";
 import Miletus from "./Miletus";
 import { Calendar } from "./Calendar";
 import { AccountPage } from "./AccountPage";
+import RadarPage from "./Radar";
+import { useRadar } from "./useRadar";
 import Stats from "./Stats";
 import Tutorial from "./Tutorial";
 import "./multi.css";
@@ -66,6 +69,7 @@ import { Modal, Pic, Agenda, Carousel } from "./ui";
 import { Detail, Composer, Catalog, Add, Drafts } from "./studio";
 const links = [
   ["hari-ini", "Hari ini", LayoutGrid],
+  ["radar", "Radar", Radar],
   ["produk", "Produk", Package],
   ["draf", "Draf", Files],
   ["kalender", "Kalender", CalendarDays],
@@ -295,7 +299,7 @@ function App() {
         e.ctrlKey ||
         e.metaKey ||
         e.repeat ||
-        modal ||
+        modal || document.querySelector("dialog[open]") ||
         e.target.matches("input,textarea,select,[contenteditable]")
       )
         return;
@@ -336,6 +340,7 @@ function App() {
     () => data.products.filter((p) => !p.removed),
     [data.products],
   );
+  const radar = useRadar(activeHandle(data),page === "radar",products);
   const catalog = { data: { ...data, products }, toggle, product, add };
   const pending = data.posts
     .filter((i) => i.state === 0)
@@ -442,7 +447,8 @@ function App() {
       onClick={() => menu(false)}
       aria-current={page === id ? "page" : undefined}
     >
-      <Icon size={17} />
+      {id === "radar" ? <span className="radarIcon"><Icon size={17}/></span> : <Icon size={17} />}
+      {id === "radar" && radar.feed.unread>0 && <span className="radarCount" aria-label={radar.feed.unread+" peluang baru"}>{Math.min(99,radar.feed.unread)}</span>}
       {name}
       {id === "draf" && data.drafts.length > 0 && (
         <span className="draftcount">{data.drafts.length}</span>
@@ -612,6 +618,8 @@ function App() {
             )}
           </main>
         </>
+      ) : page === "radar" ? (
+        <RadarPage key={activeHandle(data)} handle={activeHandle(data)} products={products} radar={radar}/>
       ) : page === "kalender" ? (
         <Calendar {...{ data, detail, create, day, setDay, cta }} />
       ) : page === "statistik" ? (
