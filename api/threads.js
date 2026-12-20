@@ -1,3 +1,4 @@
+import { configured, connect, disconnect, publications } from "../server/publish.js";
 import {
   checkShopeeAffiliate,
   shopeeConnectionState,
@@ -30,7 +31,7 @@ const read = (req, key) =>
     .find((c) => c.startsWith(key + "="))
     ?.slice(key.length + 1);
 
-// Only the same-origin function can decrypt this short-lived, read-only session.
+// Only the same-origin function can decrypt this short-lived session.
 function seal(account, key) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -113,9 +114,20 @@ export default async function handler(req, res) {
   if (req.method === "POST" && !shopee && params.has("disconnect")) {
     const id = params.get("disconnect");
     if (!validId(id)) return json({ error: "account" }, 400);
+    if (enabled) {
+      const sessionKey = createHash("sha256")
+        .update("thales:threads:session:" + app + ":" + secret).digest();
+      const session = unseal(read(req,sessionCookie + id),sessionKey);
+      try {
+        if (session?.id === id) await disconnect(session);
+      } catch {
+        return redirect(RETURN + "?login=disconnect_failed");
+      }
+    }
     res.setHeader("Set-Cookie", cookie(sessionCookie + id, "", 0));
     return redirect(RETURN + "?login=closed");
   }
+  if (params.has("publication") && !enabled) return json({error:"session"},401);
   if (!enabled) {
     if (shopee)
       return json(
@@ -131,14 +143,16 @@ export default async function handler(req, res) {
   const key = createHash("sha256")
     .update("thales:threads:session:" + app + ":" + secret)
     .digest();
-  if (req.method === "POST" && !shopee && !params.has("caption")) {
+  if (req.method === "POST" && !shopee && !params.has("caption") && !params.has("publication")) {
     if (!params.has("connect")) return json({ error: "action" }, 400);
     const state = randomBytes(32).toString("hex");
     res.setHeader("Set-Cookie", cookie(stateCookie, state, 600));
     const query = new URLSearchParams({
       client_id: app,
       redirect_uri: redirectUri,
-      scope: "threads_basic,threads_manage_insights",
+      scope: configured()
+        ? "threads_basic,threads_manage_insights,threads_content_publish"
+        : "threads_basic,threads_manage_insights",
       response_type: "code",
       state,
     });
@@ -174,11 +188,12 @@ export default async function handler(req, res) {
       if (!validId(id) || !profile.username)
         throw new Error("Missing identity");
       const username = profile.username.toLowerCase();
+      const generation = await connect(id, username, token);
       res.setHeader("Set-Cookie", [
         clear,
         cookie(
           sessionCookie + id,
-          seal({ token, id, username }, key),
+          seal({ token, id, username, generation }, key),
           lifetime,
         ),
       ]);
@@ -206,6 +221,19 @@ export default async function handler(req, res) {
       return json({ status: "unavailable" }, 502);
     }
   }
+  if (params.has("publication")) {
+    if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json"))
+      return json({error:"invalid"},400);
+    try {
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+      if (!body || typeof body.account !== "string") return json({error:"invalid"},400);
+      return json(await publications(sessions.get(body.account),body));
+    } catch (e) {
+      const statuses = {session:401, invalid:400, date:400, changed:409, scheduler:503};
+      return Object.hasOwn(statuses,e.message)
+        ? json({error:e.message},statuses[e.message]) : json({error:"unavailable"},503);
+    }
+  }
   const aiEnabled = aiAvailable(sessions, process.env);
   if (req.method === "POST") {
     if (!aiEnabled) return json({ error: "unavailable" }, 403);
@@ -226,7 +254,9 @@ export default async function handler(req, res) {
     return json({
       enabled: true,
       ...(aiEnabled && { aiEnabled }),
-      accounts: Array.from(sessions.values(), ({ id, username }) => ({
+      publishing: configured(),
+      accounts: Array.from(sessions.values(), ({ id, username, generation }) => ({
+        publish: Boolean(generation),
         id,
         username,
       })),

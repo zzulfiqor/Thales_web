@@ -1,3 +1,4 @@
+import { PublishActions } from "./Publishing";
 import CaptionSuggestion from "./CaptionSuggestion";
 import { activeHandle, postHandle } from "./account";
 import React, { useState, useRef } from "react";
@@ -502,7 +503,7 @@ function Suggestions({ data, pid, day, time, ignoreId, choose }) {
     </div>
   );
 }
-export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
+export function Composer({ data, p, initial, onSave, onDone, submit, accepted, local }) {
   const [d, set] = useState(initial),
     [preview, view] = useState(false),
     [undo, remember] = useState(null),
@@ -729,7 +730,8 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
         {blocked && <small role="alert" className="error">{blocked}</small> }
       </div>
       {preview && (
-        <small>Kalender menyimpan rencana di browser ini. Publikasikan sendiri di Threads.</small>
+        <PublishActions handle={activeHandle(data)} draft={d} texts={texts}
+          invalid={invalid} blocked={blocked} accepted={accepted} />
       )}
       <div className="composerActions">
         <small>
@@ -747,12 +749,12 @@ export function Composer({ data, p, initial, onSave, onDone, submit, local }) {
                 Edit
               </button>
               <button
-                className="btn primary"
+                className="btn"
                 disabled={!!blocked || invalid}
                 onClick={() => submit(d)}
               >
                 <CalendarDays />
-                Simpan di kalender
+                Simpan lokal
               </button>
             </>
           ) : (

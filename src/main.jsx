@@ -377,6 +377,11 @@ function App() {
     keep(copy);
     resume(copy);
   }
+  function accepted(draft, job) {
+    set((prev) => ({ ...prev, drafts: prev.drafts.filter(v => v.id !== draft.id) }));
+    go("kalender");
+    notify(job.state === "sent" ? "Terbit di Threads" : "Masuk antrean publikasi otomatis");
+  }
   function schedule(d) {
     const post = {
       ...d,
@@ -395,7 +400,7 @@ function App() {
     setDay(d.day);
     go("kalender");
     notify(
-      "Rencana disimpan · " +
+      "Rencana lokal tanpa pengiriman otomatis · " +
         fmt(d.day, { day: "numeric", month: "short" }) +
         " pukul " +
         d.time +
@@ -692,6 +697,7 @@ function App() {
               onSave={keep}
               onDone={() => go("draf")}
               submit={schedule}
+              accepted={accepted}
               local={local}
             />
           )}
