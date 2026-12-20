@@ -91,7 +91,8 @@ async function move(j,state,fields = {}) {
     {...fields,state,updated_at:iso(),revision:j.revision+1});
   return next;
 }
-const publicJob = (j) => ({id:j.id, state:j.state, at:j.scheduled_at, published:j.published,
+const replyTarget = (j) => /^radar_([0-9]{1,30})$/.exec(j.request_id)?.[1];
+const publicJob = (j) => ({id:j.id, replyTo:replyTarget(j), state:j.state, at:j.scheduled_at, published:j.published,
   count:j.parts.length, title:j.parts[0].slice(0,110), issue:j.issue});
 
 export async function deliver(j, retryEnabled = true) {
@@ -107,7 +108,7 @@ export async function deliver(j, retryEnabled = true) {
     const base = "v1.0/" + id;
     const limit = await graph(base+"/threads_publishing_limit?fields=quota_usage,config",token);
     const quota = limit.data?.[0];
-    const parent = job.published.at(-1);
+    const parent = job.published.at(-1) || replyTarget(job);
     if (!parent && quota && quota.quota_usage >= quota.config?.quota_total) fail("quota");
     const container = job.container_id ? {id:job.container_id} : await graph(base+"/threads",token,{
       media_type:"TEXT",text:job.parts[job.published.length],...(parent && {reply_to_id:parent}),
@@ -161,11 +162,32 @@ export function validParts(parts) {
       !/https?:\/\/example\.invalid\b/i.test(p));
 }
 
-export async function publications(session, body) {
+async function connection(session) {
   if (!configured() || !session?.generation || !allowed(session.id)) fail("session");
   const where = {account_id:"eq."+session.id};
   const [row] = await db("connections",{...where,generation:"eq."+session.generation});
   if (!row || row.username!==session.username || Date.parse(row.expires_at)<=Date.now()) fail("session");
+  return {where,row};
+}
+
+export async function radarStates(session, hits) {
+  const {where} = await connection(session);
+  if (!hits.length) return [];
+  const jobs = await db("publications", {
+    ...where, select:"request_id,state",
+    request_id:"in.(" + hits.map(h => "radar_" + h.id).join(",") + ")",
+  });
+  const states = new Map(jobs.map(j => [replyTarget(j), j.state]));
+  return hits.map(hit => ({...hit, state: states.get(hit.id) || null}));
+}
+
+export async function publications(session, body, verifiedTarget = null) {
+  const {where,row} = await connection(session);
+  if (verifiedTarget !== null) {
+    if (!validId(verifiedTarget) || !session.radar || body.action !== "submit" ||
+        body.mode !== "now" || body.parts?.length !== 1) fail("invalid");
+    body = {...body,requestId:"radar_" + verifiedTarget};
+  } else if (String(body.requestId).startsWith("radar_")) fail("invalid");
   if (body.action==="list") {
     const jobs = await db("publications",{...where,order:"updated_at.desc",limit:100});
     return {jobs:jobs.map(publicJob),ready:await ready()};

@@ -140,7 +140,7 @@ function QueueList({ id, handle }) {
           <article key={j.id}>
             <div>
               <small>{stamp.format(new Date(j.at))} WIB · {labels[j.state]} · {j.published.length}/{j.count} terbit</small>
-              <p>{j.title}</p>
+              <p>{j.replyTo && <b>Balasan · </b>}{j.title}</p>
               {j.issue && <small>{reasons[j.issue]}</small>}
               {j.published.length > 0 && <small>ID Threads · {j.published.join(", ")}</small>}
             </div>

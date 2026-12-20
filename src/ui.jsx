@@ -85,7 +85,7 @@ export function Modal({ title, close, children, wide }) {
       aria-label={title}
       className={wide ? "wide" : ""}
       ref={ref}
-      onCancel={close}
+      onCancel={(e) => { e.preventDefault(); close(); }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
@@ -348,4 +348,3 @@ export function Agenda({ data, detail, go, history = false }) {
     </section>
   );
 }
-

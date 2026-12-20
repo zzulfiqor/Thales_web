@@ -1,4 +1,5 @@
-import { configured, connect, disconnect, publications } from "../server/publish.js";
+import { searchThreads, verifyTarget } from "../server/radar.js";
+import { configured, connect, disconnect, publications, radarStates } from "../server/publish.js";
 import {
   checkShopeeAffiliate,
   shopeeConnectionState,
@@ -145,13 +146,15 @@ export default async function handler(req, res) {
     .digest();
   if (req.method === "POST" && !shopee && !params.has("caption") && !params.has("publication")) {
     if (!params.has("connect")) return json({ error: "action" }, 400);
-    const state = randomBytes(32).toString("hex");
+    const radar = params.has("radar") && configured();
+    const state = (radar ? "radar-" : "") + randomBytes(32).toString("hex");
     res.setHeader("Set-Cookie", cookie(stateCookie, state, 600));
     const query = new URLSearchParams({
       client_id: app,
       redirect_uri: redirectUri,
       scope: configured()
-        ? "threads_basic,threads_manage_insights,threads_content_publish"
+        ? "threads_basic,threads_manage_insights,threads_content_publish" +
+          (radar ? ",threads_keyword_search,threads_manage_replies" : "")
         : "threads_basic,threads_manage_insights",
       response_type: "code",
       state,
@@ -193,11 +196,11 @@ export default async function handler(req, res) {
         clear,
         cookie(
           sessionCookie + id,
-          seal({ token, id, username, generation }, key),
+          seal({ token, id, username, generation, radar: state.startsWith("radar-") }, key),
           lifetime,
         ),
       ]);
-      return redirect(RETURN + "?login=ok");
+      return redirect(state.startsWith("radar-") ? "/#radar" : RETURN + "?login=ok");
     } catch {
       return redirect(RETURN + "?login=failed");
     }
@@ -227,9 +230,25 @@ export default async function handler(req, res) {
     try {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
       if (!body || typeof body.account !== "string") return json({error:"invalid"},400);
-      return json(await publications(sessions.get(body.account),body));
+      const session = sessions.get(body.account);
+      if (body.action === "search") {
+        const hits = await searchThreads(session, body, data => seal(data, key));
+        return json({ hits: await radarStates(session, hits) });
+      }
+      if (body.action === "reply" || body.action === "suggest") {
+        const target = verifyTarget(session, body, unseal(body.ticket,key));
+        if (body.action === "suggest") {
+          if (!aiAvailable(new Map([[session.id,session]]), process.env)) return json({error:"ai"},403);
+          const { text, product } = body;
+          if (typeof text !== "string" || text.length > 3000 ||
+              typeof product !== "string" || product.length > 160) return json({error:"invalid"},400);
+          return json({ suggestions: await suggestCaption({text,product,count:3},process.env,true) });
+        }
+        return json(await publications(session, {...body, action:"submit"},target));
+      }
+      return json(await publications(session,body));
     } catch (e) {
-      const statuses = {session:401, invalid:400, date:400, changed:409, scheduler:503};
+      const statuses = {target:403,permission:403,quota:429,search:502,session:401, invalid:400, date:400, changed:409, scheduler:503};
       return Object.hasOwn(statuses,e.message)
         ? json({error:e.message},statuses[e.message]) : json({error:"unavailable"},503);
     }
@@ -255,7 +274,9 @@ export default async function handler(req, res) {
       enabled: true,
       ...(aiEnabled && { aiEnabled }),
       publishing: configured(),
-      accounts: Array.from(sessions.values(), ({ id, username, generation }) => ({
+      accounts: Array.from(sessions.values(), ({ id, username, generation, radar }) => ({
+        radar: Boolean(radar && generation),
+        radarAI: aiEnabled && id === process.env.THALES_OWNER_THREADS_ID,
         publish: Boolean(generation),
         id,
         username,

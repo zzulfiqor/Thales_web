@@ -96,6 +96,15 @@ function ThreadsSteps() {
           hanya mencatat rencana di browser. Antrean otomatis tetap berjalan saat browser ditutup.
         </p>
       </li>
+      <li>
+        <h3>Aktifkan Radar</h3>
+        <p>
+          Aktifkan <code>threads_keyword_search</code> dan <code>threads_manage_replies</code>
+          {" "}di Meta. Pilih akun yang sudah punya izin publikasi, lalu buka{" "}
+          <a href="#radar">Radar</a> dan izinkan akses tambahan untuk akun yang sama.
+          Gunakan Populer atau Terbaru, lalu tinjau balasan sebelum mengirim.
+        </p>
+      </li>
     </>
   );
 }
