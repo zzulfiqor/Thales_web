@@ -74,35 +74,6 @@
   .switcher span {
     max-width: clamp(53px, calc(90vw - 252px), 115px);
   }
-  .switcher + .sim {
-    font-size: 0;
-    gap: 0;
-    min-height: 32px;
-    min-width: 24px;
-  }
-  .switcher + .sim span {
-    width: 18px;
-    height: 18px;
-    border: 1px solid #f7c473;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: transparent;
-  }
-  .switcher + .sim span:after {
-    content: "";
-    border: 5px solid transparent;
-    border-left: 7px solid #f7c473;
-    border-right: 0;
-    margin-left: 2px;
-  }
-  .switcher + .sim[aria-label="Dijeda"] span:after {
-    margin: 0;
-    border: solid #f7c473;
-    border-width: 0 2px;
-    width: 3px;
-    height: 8px;
-  }
 }
 @media (max-width: 420px) {
   .bar:has(.switcher) .brand img {

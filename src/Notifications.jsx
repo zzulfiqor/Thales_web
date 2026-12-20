@@ -5,7 +5,7 @@ import { Pic } from "./ui";
 
 // Read receipts belong to a specific state. Confirmation is a new notification.
 function keyFor(post) {
-  return post.id + ":" + post.state;
+  return [post.id, post.state, post.day, post.time].join(":");
 }
 
 export default function Notifications({
@@ -106,7 +106,7 @@ export default function Notifications({
                   <Pic p={p} />
                   <span>
                     <small className={pending ? "attention" : "success"}>
-                      {pending ? "Perlu dicek" : "Terkirim"} ·{" "}
+                      {pending ? "Perlu dicek" : "Dikonfirmasi"} ·{" "}
                       {i.day === data.day
                         ? "Hari ini"
                         : fmt(i.day, { day: "numeric", month: "short" })}
@@ -115,8 +115,8 @@ export default function Notifications({
                     <b>{p.name}</b>
                     <small>
                       {pending
-                        ? "Sudah tayang di Threads? Cek statusnya."
-                        : "Thread sudah tayang di simulasi."}
+                        ? "Waktu posting sudah tiba. Periksa rencana ini."
+                        : "Kamu menandai thread ini sebagai terbit."}
                     </small>
                   </span>
                   {fresh ? (

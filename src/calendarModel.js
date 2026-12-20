@@ -36,7 +36,7 @@ export function indexPosts(posts) {
 
 // These are suggestions for the day. A product's own cooldown is checked in the editor.
 export function freeTimes(data, day) {
-  if (day < data.day || data.paused) return [];
+  if (day < data.day) return [];
   return slots(data, null, day)
     .filter((s) => s.day === day)
     .map((s) => s.time);

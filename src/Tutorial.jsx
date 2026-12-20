@@ -200,7 +200,7 @@ export default function Tutorial({ provider }) {
         <p className="muted">
           {shopee
             ? "Hubungkan API resmi atau gunakan Companion untuk membaca rekomendasi yang tampil di browser apabila diizinkan Shopee."
-            : "Hubungkan profil dan akses statistik. Publikasi terjadwal masih dalam mode simulasi."}
+            : "Hubungkan profil dan akses statistik. Publikasikan thread secara manual di Threads."}
         </p>
         <ol className="tutorialSteps">
           {shopee ? <ShopeeSteps /> : <ThreadsSteps />}

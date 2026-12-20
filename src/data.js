@@ -1,4 +1,4 @@
-export const status = ["Perlu dicek", "Terjadwal", "Terkirim", "Dibatalkan"];
+export const status = ["Perlu dicek", "Direncanakan", "Dikonfirmasi", "Dibatalkan"];
 export const money = (n) => "Rp" + n.toLocaleString("id-ID");
 export const score = (p) =>
   p.rating
@@ -27,145 +27,87 @@ export const finalText = (p, text) =>
   text.trim() +
   "\n\n" +
   money(p.price) +
-  " · " +
-  p.url +
-  "\n\nTautan afiliasi. Saya bisa menerima komisi dari pembelianmu.";
-export function seed() {
-  const products = [
-    [
-      "Headphone Nara H1",
-      349000,
-      12,
-      4.9,
-      1640,
-      "Audio",
-      "Bantalan warna ivory dan desain over-ear yang pas buat menemani playlist sore.",
-    ],
-    [
-      "Tumbler Kiyo 600 ml",
-      128000,
-      8,
-      4.8,
-      1480,
-      "Gaya hidup",
-      "Bodi stainless warna sage dengan pegangan untuk dibawa ke kampus.",
-    ],
-    [
-      "Lampu Meja Sora",
-      159000,
-      10,
-      4.9,
-      874,
-      "Rumah",
-      "Cahaya hangat dan kap oranye untuk sudut baca yang lebih nyaman.",
-    ],
-    [
-      "Keyboard Mekanik K68",
-      425000,
-      7,
-      4.8,
-      760,
-      "Teknologi",
-      "Layout ringkas menyisakan lebih banyak ruang untuk mouse.",
-    ],
-    [
-      "Speaker Retro Mono",
-      299000,
-      9,
-      4.7,
-      630,
-      "Audio",
-      "Desain retro dengan pegangan untuk berpindah dari meja kerja ke balkon.",
-    ],
-    [
-      "Tote Bag Canvas",
-      89000,
-      6,
-      4.6,
-      685,
-      "Gaya hidup",
-      "Kanvas warna natural untuk melengkapi gaya sehari-hari.",
-    ],
-    [
-      "Rak Kayu 3 Susun",
-      39000,
-      5,
-      4.5,
-      500,
-      "Rumah",
-      "Buat tempat khusus untuk buku, alat tulis, dan kabel. Cek dimensi rak sebelum membeli.",
-    ],
-    [
-      "Set Kopi Pour Over",
-      185000,
-      8,
-      4.8,
-      800,
-      "Rumah",
-      "Dripper dan teko kaca untuk ritual seduh kopi pagi di rumah.",
-    ],
-    [
-      "Kamera Mini Retro",
-      879000,
-      5,
-      4.7,
-      784,
-      "Teknologi",
-      "Pilihan untuk mengabadikan detail perjalanan dengan gaya klasik.",
-    ],
-  ].map(([name, price, fee, rating, sold, cat, tip], id) => ({
-    id,
-    name,
-    price,
-    fee,
-    rating,
-    sold,
-    cat,
-    tip,
-    url: "https://example.invalid/p/" + (id + 1),
-  }));
-  const day = "2026-12-17";
-  const posts = [
-    [
-      6,
-      "15:30",
-      0,
-      "Meja kos mulai penuh? Coba pindahkan buku dan kabel ke rak kecil ini.",
-    ],
-    [
-      2,
-      "17:30",
-      1,
-      "Sudut baca terasa terlalu dingin? Coba lampu dengan cahaya hangat.",
-    ],
-    [
-      3,
-      "19:00",
-      1,
-      "Meja kerja cuma selebar 80 cm? Cek ukuran keyboard sebelum membeli.",
-    ],
-    [4, "13:00", 2, "Satu speaker untuk meja kerja dan balkon."],
-    [7, "09:30", 1, "Ritual kopi pagi dengan dua alat sederhana.", 1],
-    [8, "16:00", 1, "Kamera kecil untuk mengabadikan perjalanan.", 2],
-    [5, "11:15", 2, "Isi tas harian untuk ke kampus.", -1],
-  ].map(([pid, time, state, text, n = 0], id) => ({
-    id,
-    pid,
-    time,
-    state,
-    parts: id === 2 ? [text, products[pid].tip] : [text],
-    day: offset(day, n),
-    ref: state === 2 ? "sim_1830" + id : "",
-  }));
+  (p.url && !p.url.startsWith("https://example.invalid/")
+    ? " · " + p.url + "\n\nTautan afiliasi. Saya bisa menerima komisi dari pembelianmu."
+    : "");
+
+const wib = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit",
+  day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+export function currentTime(date = new Date()) {
+  const { year, month, day, hour, minute } = Object.fromEntries(
+    wib.formatToParts(date).map(({ type, value }) => [type, value]),
+  );
+  return { day: [year, month, day].join("-"), now: hour + ":" + minute };
+}
+
+export function refreshPlans(workspace, { day, now }) {
+  const due = (p) => p.state === 1 && p.day + p.time <= day + now;
+  if (!workspace.posts.some(due)) return workspace;
   return {
-    products,
-    posts,
-    day,
-    now: "16:20",
+    ...workspace,
+    posts: workspace.posts.map((p) => due(p) ? { ...p, state: 0 } : p),
+  };
+}
+
+export function prepareWorkspace(input) {
+  const { paused, day, now, ...workspace } = clearDemoProducts(input);
+  // Legacy local confirmations are not evidence of publication.
+  const posts = workspace.posts.map((p) =>
+    p.state === 2 && (!p.ref || String(p.ref).startsWith("sim_"))
+      ? { ...p, state: 0, ref: "" }
+      : p
+  );
+  return refreshPlans({ ...workspace, posts }, currentTime());
+}
+export function seed() {
+  return {
+    products: [],
+    posts: [],
     saved: [],
-    paused: false,
     drafts: [],
   };
+}
+
+// The catalog is shared. Keep references for content owned by any account.
+export function removeProducts(workspace, ids) {
+  const selected = new Set(ids);
+  const linked = new Set([...workspace.drafts, ...workspace.posts].flatMap(productIds));
+  return {
+    ...workspace,
+    saved: workspace.saved.filter((id) => !selected.has(id)),
+    products: workspace.products.flatMap((p) => {
+      if (!selected.has(p.id) && !p.removed) return [p];
+      return linked.has(p.id) ? [{ ...p, removed: true }] : [];
+    }),
+  };
+}
+
+export function clearDemoProducts(workspace) {
+  // Manual products can also use example.invalid, but never these seed URLs and IDs.
+  const ids = new Set(workspace.products.filter(({ id, url }) =>
+    Number.isInteger(id) && id >= 0 && id < 9 &&
+    url === "https://example.invalid/p/" + (id + 1)
+  ).map((p) => p.id));
+  if (!ids.size) return workspace;
+  const originalPosts = [
+    "Meja kos mulai penuh? Coba pindahkan buku dan kabel ke rak kecil ini.",
+    "Sudut baca terasa terlalu dingin? Coba lampu dengan cahaya hangat.",
+    "Meja kerja cuma selebar 80 cm? Cek ukuran keyboard sebelum membeli.",
+    "Satu speaker untuk meja kerja dan balkon.",
+    "Ritual kopi pagi dengan dua alat sederhana.",
+    "Kamera kecil untuk mengabadikan perjalanan.",
+    "Isi tas harian untuk ke kampus."
+  ];
+  const posts = workspace.posts.filter((post) =>
+    !ids.has(post.pid) || post.handle || post.pids || post.productSnapshot ||
+    post.parts[0] !== originalPosts[post.id] ||
+    post.parts.length !== (post.id === 2 ? 2 : 1) ||
+    (post.id === 2 && post.parts[1] !== "Layout ringkas menyisakan lebih banyak ruang untuk mouse.")
+  );
+  return removeProducts({ ...workspace, posts }, ids);
 }
 
 export const storage = "thales:threads-v2";
@@ -174,14 +116,13 @@ export function loadWorkspace(store) {
   if (current) return JSON.parse(current);
   const prior = JSON.parse(store.getItem("thales:demo-v1"));
   if (!prior) return seed();
-  const { products, saved, day, now, posts, draft, paused } = prior;
+  const { products, saved, day, now, posts, draft } = prior;
   // Keep only the original Threads destination (index zero). Do not change the old workspace.
   return {
     products,
     saved,
     day,
     now,
-    paused: !!paused[0],
     posts: posts
       .filter((i) => i.ch === 0)
       .map(({ ch, text, ...item }) => ({ ...item, parts: [text] })),
@@ -260,7 +201,7 @@ export function conflict(data, slot, ignoreId) {
   const { day, time } = slot;
   const ids = productIds(slot);
   if (!day || !time || day + time <= data.day + data.now)
-    return "Pilih waktu setelah jam simulasi.";
+    return "Pilih waktu setelah waktu saat ini (WIB).";
   const active = data.posts.filter((i) => i.id !== ignoreId && i.state !== 3);
   const today = active.filter((i) => i.day === day);
   if (today.length >= dayLimit)

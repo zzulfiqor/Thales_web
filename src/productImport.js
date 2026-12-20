@@ -9,7 +9,7 @@ const required = [
   "affiliate_url",
 ];
 const example = `source_key,title,category,price_idr,affiliate_url,rating,sold,commission_bps,verified_at,image_url
-contoh-rak,Rak 3 susun,Perlengkapan kos,39000,https://example.invalid/rak,4.5,500,500,,`;
+`;
 export const templateUrl =
   "data:text/csv;charset=utf-8," + encodeURIComponent(example);
 

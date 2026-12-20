@@ -15,8 +15,3 @@ export function totals(posts) {
     ]),
   );
 }
-export function sentPosts(data) {
-  return data.posts
-    .filter((p) => p.state === 2)
-    .sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time));
-}

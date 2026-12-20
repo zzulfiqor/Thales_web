@@ -7,11 +7,9 @@ import {
   ChevronLeft,
   Clock3,
   Plus,
-  Play,
   CalendarOff,
   Check,
   AlertCircle,
-  Pause,
   Sun,
 } from "lucide-react";
 import { fmt, offset, dayLimit, status, entryTitle } from "./data";
@@ -200,12 +198,11 @@ function CalendarSheet({ data, day, setDay, weekly, days, products }) {
 }
 
 function Event({ data, item, product, detail }) {
-  const hold = data.paused && item.state === 1;
-  const Icon = hold ? Pause : [AlertCircle, Clock3, Check][item.state];
+  const Icon = [AlertCircle, Clock3, Check][item.state];
   const original = postHandle(item);
   return (
     <button
-      className={"row calEvent event" + (hold ? 3 : item.state)}
+      className={"row calEvent event" + item.state}
       onClick={() => detail(item)}
     >
       <time dateTime={item.day + "T" + item.time + ":00+07:00"}>
@@ -221,7 +218,7 @@ function Event({ data, item, product, detail }) {
         <span className="eventDetails">
           <span>
             <Icon size={14} />
-            {hold ? "Dijeda" : status[item.state]}
+            {status[item.state]}
           </span>
           {item.parts.length > 1 && <small>{item.parts.length} bagian</small>}
           {original !== activeHandle(data) && <small>@{original}</small>}
@@ -231,7 +228,7 @@ function Event({ data, item, product, detail }) {
     </button>
   );
 }
-function DaySchedule({ data, rows, products, day, create, detail, advance }) {
+function DaySchedule({ data, rows, products, day, create, detail }) {
   const today = data.day === day,
     past = day < data.day;
   const remaining = dayLimit - rows.length;
@@ -246,9 +243,6 @@ function DaySchedule({ data, rows, products, day, create, detail, advance }) {
       Sekarang
     </div>
   );
-  const next = data.posts
-    .filter((i) => i.state === 1 && i.day + i.time > data.day + data.now)
-    .sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time))[0];
   return (
     <section className="daySchedule" aria-label="Agenda tanggal terpilih">
       <header>
@@ -334,42 +328,18 @@ function DaySchedule({ data, rows, products, day, create, detail, advance }) {
             </>
           ) : (
             <small>
-              {data.paused
-                ? "Jadwal sedang dijeda."
-                : remaining <= 0
+              {remaining <= 0
                   ? "Semua slot terisi. Pilih hari lain untuk menambah thread."
                   : "Tidak ada saran jam lagi. Kamu bisa mengatur waktu sendiri di editor."}
             </small>
           )}
         </div>
       )}
-      <div className="simAdvance">
-        <span>
-          Simulasi · {fmt(data.day, shortDay)}, {clock(data.now)} WIB
-        </span>
-        <button
-          className="link"
-          disabled={!next || data.paused}
-          title={
-            next
-              ? "Jadwal berikutnya · " +
-                fmt(next.day, shortDay) +
-                ", " +
-                clock(next.time) +
-                " WIB"
-              : undefined
-          }
-          onClick={advance}
-        >
-          <Play size={14} />
-          Jalankan jadwal berikutnya
-        </button>
-      </div>
     </section>
   );
 }
 
-export function Calendar({ data, day, setDay, detail, create, advance, cta }) {
+export function Calendar({ data, day, setDay, detail, create, cta }) {
   const [weekly, changeView] = useState(false);
   const days = useMemo(() => indexPosts(data.posts), [data.posts]);
   const products = useMemo(
@@ -397,7 +367,7 @@ export function Calendar({ data, day, setDay, detail, create, advance, cta }) {
       <div className="calendarLayout">
         <CalendarSheet {...{ data, day, setDay, weekly, days, products }} />
         <DaySchedule
-          {...{ data, day, products, create, detail, advance }}
+          {...{ data, day, products, create, detail }}
           rows={days.get(day) || []}
         />
       </div>

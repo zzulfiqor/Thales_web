@@ -4,13 +4,10 @@ import {
   ArrowUpRight,
   RefreshCw,
   Link2,
-  ArrowRight,
-  CalendarDays,
 } from "lucide-react";
-import { ThreadsIcon, Pic } from "./ui";
+import { ThreadsIcon } from "./ui";
 import { activeHandle } from "./account";
-import { metrics, totals, sentPosts } from "./stats";
-import { entryTitle, productIds, fmt } from "./data";
+import { metrics, totals } from "./stats";
 
 const number = (n) => (Number.isFinite(n) ? n.toLocaleString("id-ID") : "—");
 const stamp = new Intl.DateTimeFormat("id-ID", {
@@ -135,7 +132,7 @@ function LiveReport({ id, refresh }) {
   );
 }
 
-function Live({ handle, onSelect, preview }) {
+function Live({ handle, onSelect }) {
   const [revision, reload] = useState(0);
   const profile = useThreads("/api/threads", revision);
   const refresh = () => reload((v) => v + 1);
@@ -155,7 +152,7 @@ function Live({ handle, onSelect, preview }) {
     <>
       <div className="btwn statControls">
         <h2>
-          <ThreadsIcon /> @{handle}
+          <ThreadsIcon /> {handle ? "@" + handle : "Akun Threads"}
         </h2>
         {current && (
           <button className="link" onClick={refresh}>
@@ -201,16 +198,13 @@ function Live({ handle, onSelect, preview }) {
             <p>
               {profile.enabled
                 ? "Masuk lewat Meta untuk melihat hasil unggahan akun ini."
-                : "Login Meta belum dikonfigurasi di server. Kamu tetap bisa melihat rekap unggahan simulasi."}
+                : "Login Meta belum dikonfigurasi di server."}
             </p>
             <div className="statLinks">
               <a href="#akun-threads" className="btn primary">
                 <Link2 />
                 Atur koneksi
               </a>
-              <button className="link" onClick={preview}>
-                Lihat simulasi <ArrowRight size={15} />
-              </button>
             </div>
           </div>
         </section>
@@ -219,87 +213,15 @@ function Live({ handle, onSelect, preview }) {
   );
 }
 
-function Simulation({ data, posts }) {
-  return (
-    <>
-      <div className="btwn statControls">
-        <h2>
-          <ThreadsIcon /> @{activeHandle(data)}
-        </h2>
-        <a href="#kalender" className="link">
-          <CalendarDays size={16} />
-          Kalender
-        </a>
-      </div>
-      <p>
-        Hanya unggahan yang terkirim di simulasi. Tayangan dan interaksi asli
-        ada di tab Live.
-      </p>
-      <Summary
-        items={{
-          "Thread terkirim": posts.length,
-          "Produk unik": new Set(posts.flatMap(productIds)).size,
-          "Total bagian": posts.reduce((n, p) => n + p.parts.length, 0),
-          "Hari aktif": new Set(posts.map((p) => p.day)).size,
-        }}
-      />
-      <h2>Unggahan terkirim</h2>
-      {!posts.length && (
-        <p>Jalankan jadwal di kalender untuk melihat hasilnya di sini.</p>
-      )}
-      <ol className="sentList">
-        {posts.map((post) => {
-          const product = data.products.find((p) => p.id === post.pid);
-          return (
-            <li key={post.id}>
-              <Pic p={product} />
-              <div className="statCopy">
-                <small>
-                  {fmt(post.day, {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}{" "}
-                  · {post.time} WIB · {post.parts.length} bagian
-                </small>
-                <b>{entryTitle(post, product)}</b>
-                <p>{post.parts[0]}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </>
-  );
-}
-
 export default function Stats({ data, onSelect }) {
-  const [live, toggle] = useState(true);
-  const posts = sentPosts(data);
   return (
     <main className="container settingsPage insights">
       <div className="btwn statTitle">
         <h1>
           Statistik <em>Threads</em>
         </h1>
-        <div className="viewModes" role="group" aria-label="Sumber statistik">
-          <button aria-pressed={live} onClick={() => toggle(true)}>
-            Live
-          </button>
-          <button aria-pressed={!live} onClick={() => toggle(false)}>
-            Simulasi
-          </button>
-        </div>
       </div>
-      {live ? (
-        <Live
-          handle={activeHandle(data)}
-          onSelect={onSelect}
-          preview={() => toggle(false)}
-        />
-      ) : (
-        <Simulation data={data} posts={posts} />
-      )}
+      <Live handle={activeHandle(data)} onSelect={onSelect} />
     </main>
   );
 }
